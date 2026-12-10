@@ -50,10 +50,10 @@ static void In2Start()   // from InstallCoopHooks, once, after the old hooks are
     wchar_t gi[32]; IniStr(L"Input2", L"GameInput", gi, 32);
     bool xonly = _wcsicmp(gi, L"Game") != 0;   // XInput is the default; GameInput=Game = the game decides
     g_In2XOnly = xonly;
-    if (xonly) in2::output::Start(in2::output::CHANNEL_XINPUT, CoopLog, g_Base);
+    if (xonly) in2::output::Start(in2::output::CHANNEL_XINPUT, CoopLog, g_Base, g_GameBuild == 2);
     else
     {
-        in2::output::Start(in2::output::CHANNEL_NONE, CoopLog, g_Base);
+        in2::output::Start(in2::output::CHANNEL_NONE, CoopLog, g_Base, g_GameBuild == 2);
         CoopLog("INPUT2: [Input2] GameInput=Game - the game picks XInput or DirectInput itself. NOTE: since f1.4 the leader's controller only reaches the game in XInput mode");
     }
     if (xonly && in2::output::Active() != in2::output::CHANNEL_XINPUT)   // the patch didn't go in (checks failed)

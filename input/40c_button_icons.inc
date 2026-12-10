@@ -19,7 +19,8 @@ typedef void (*TextRebuild_t)(unsigned char* s);
 static FontStyle_t Orig_FontStyle = nullptr;
 static IconRefresh_t Orig_IconRefresh = nullptr;
 static TextRebuild_t Orig_TextRebuild = nullptr;
-static constexpr uintptr_t RVA_UI_SINGLETON = 0x59CA970;   // S (getter 0x13ACA90); S+0x10 = the UI input processor
+static constexpr uintptr_t RVA_UI_SINGLETON_S = 0x59CA970;   // S (getter 0x13ACA90); S+0x10 = the UI input processor
+#define RVA_UI_SINGLETON A(RVA_UI_SINGLETON_S)   // dual: A() = this address in the running build
 static bool g_IconApplying = false, g_IconNoRefresh = false;
 static int g_IconRefreshIn = 0;   // frames until a refresh of every text with button tags (battle start, F6)
 static unsigned char* IconS() { return g_Base ? (unsigned char*)(g_Base + RVA_UI_SINGLETON) : nullptr; }

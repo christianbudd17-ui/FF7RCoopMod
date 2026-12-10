@@ -14,12 +14,24 @@ template <class Fn> static bool RealReady(Fn& real) { EnsureConfig(); return Loa
 static bool LeaderPadAsked(DWORD userIndex) { return userIndex == 0 && g_Cfg.p1Controller && In2SeatHasController(0); }
 // the XInput slot of the leader's controller when the game asks for it (asked), else -1 (or not an XInput controller)
 static int LeaderXSlotIf(bool asked) { return asked && g_Cfg.p1Controller ? In2SeatXSlot(0) : -1; }
+// d1.2 (Epic test 2026-12-08, crash dump: endless XInputGetState -> System32 xinput1_3 -> Epic overlay EOSOVH -> this
+// XInputGetState ...): an export entered again on the same thread while it is already running = another program's hook
+// passing the call back into this DLL. It answers at once ("not connected") instead of calling on - no endless loop / crash.
+// (The Epic build loads its real XInput from a private copy the overlay doesn't hook - input/01 - so this is the safety net.)
+static thread_local int t_XiDepth = 0;
+struct XiEnter { bool again; XiEnter() : again(t_XiDepth > 0) { ++t_XiDepth; } ~XiEnter() { --t_XiDepth; } };
+static void XiAgainNote(const char* fn)
+{
+    static volatile LONG n = 0;
+    if (InterlockedIncrement(&n) <= 3) CoopLog("XINPUT: %s was called again from inside its own call (another program's hook passes it back into the mod) - answered at once", fn);
+}
 extern "C"
 {
     // game slot 0 = the leader seat's controller (whatever it is: XInput, DirectInput, PlayStation - by identity);
     // game slots 1-3 = connected XInput controllers are reported connected but idle (only the leader's reaches the game).
     __declspec(dllexport) DWORD WINAPI XInputGetState(DWORD dwUserIndex, XINPUT_STATE* pState)
     {
+        XiEnter xe; if (xe.again) { XiAgainNote("XInputGetState"); return ERROR_DEVICE_NOT_CONNECTED; }   // d1.2
         if (!RealReady(Real_XInputGetState)) return ERROR_DEVICE_NOT_CONNECTED;
         if (!LooksLikeValidPointer(pState)) return ERROR_DEVICE_NOT_CONNECTED;
 
@@ -79,6 +91,7 @@ extern "C"
 
     __declspec(dllexport) DWORD WINAPI XInputSetState(DWORD dwUserIndex, XINPUT_VIBRATION* pVibration)
     {
+        XiEnter xe; if (xe.again) { XiAgainNote("XInputSetState"); return ERROR_DEVICE_NOT_CONNECTED; }   // d1.2
         if (!RealReady(Real_XInputSetState)) return ERROR_DEVICE_NOT_CONNECTED;
         if (!LooksLikeValidPointer(pVibration)) return ERROR_DEVICE_NOT_CONNECTED;
         if (g_CoopOff) return Real_XInputSetState(dwUserIndex, pVibration);   // f1.337: co-op off - plain XInput
@@ -98,6 +111,7 @@ extern "C"
 
     __declspec(dllexport) DWORD WINAPI XInputGetCapabilities(DWORD dwUserIndex, DWORD dwFlags, XINPUT_CAPABILITIES* pCapabilities)
     {
+        XiEnter xe; if (xe.again) { XiAgainNote("XInputGetCapabilities"); return ERROR_DEVICE_NOT_CONNECTED; }   // d1.2
         if (!RealReady(Real_XInputGetCapabilities)) return ERROR_DEVICE_NOT_CONNECTED;
         // (slots 1-3 are reported connected but idle - see XInputGetState)
         if (!LooksLikeValidPointer(pCapabilities)) return ERROR_DEVICE_NOT_CONNECTED;
@@ -119,12 +133,14 @@ extern "C"
 
     __declspec(dllexport) void WINAPI XInputEnable(BOOL enable)
     {
+        XiEnter xe; if (xe.again) { XiAgainNote("XInputEnable"); return; }   // d1.2
         if (!LoadRealXInput() || !Real_XInputEnable) return;
         Real_XInputEnable(enable);
     }
 
     __declspec(dllexport) DWORD WINAPI XInputGetDSoundAudioDeviceGuids(DWORD dwUserIndex, GUID* pDSoundRenderGuid, GUID* pDSoundCaptureGuid)
     {
+        XiEnter xe; if (xe.again) { XiAgainNote("XInputGetDSoundAudioDeviceGuids"); return ERROR_DEVICE_NOT_CONNECTED; }   // d1.2
         if (!RealReady(Real_XInputGetDSoundAudioDeviceGuids)) return ERROR_DEVICE_NOT_CONNECTED;
         if (!LooksLikeValidPointer(pDSoundRenderGuid) || !LooksLikeValidPointer(pDSoundCaptureGuid)) return ERROR_DEVICE_NOT_CONNECTED;
         if (g_CoopOff) return Real_XInputGetDSoundAudioDeviceGuids(dwUserIndex, pDSoundRenderGuid, pDSoundCaptureGuid);   // f1.337: co-op off
@@ -135,6 +151,7 @@ extern "C"
 
     __declspec(dllexport) DWORD WINAPI XInputGetBatteryInformation(DWORD dwUserIndex, BYTE devType, XINPUT_BATTERY_INFORMATION* pBatteryInformation)
     {
+        XiEnter xe; if (xe.again) { XiAgainNote("XInputGetBatteryInformation"); return ERROR_DEVICE_NOT_CONNECTED; }   // d1.2
         if (!RealReady(Real_XInputGetBatteryInformation)) return ERROR_DEVICE_NOT_CONNECTED;
         if (!LooksLikeValidPointer(pBatteryInformation)) return ERROR_DEVICE_NOT_CONNECTED;
         if (g_CoopOff) return Real_XInputGetBatteryInformation(dwUserIndex, devType, pBatteryInformation);   // f1.337: co-op off
@@ -158,6 +175,7 @@ extern "C"
 
     __declspec(dllexport) DWORD WINAPI XInputGetKeystroke(DWORD dwUserIndex, DWORD dwReserved, PXINPUT_KEYSTROKE pKeystroke)
     {
+        XiEnter xe; if (xe.again) { XiAgainNote("XInputGetKeystroke"); return ERROR_EMPTY; }   // d1.2
         if (!RealReady(Real_XInputGetKeystroke)) return ERROR_DEVICE_NOT_CONNECTED;
         if (!LooksLikeValidPointer(pKeystroke)) return ERROR_DEVICE_NOT_CONNECTED;
         if (g_CoopOff) return Real_XInputGetKeystroke(dwUserIndex, dwReserved, pKeystroke);   // f1.337: co-op off - plain XInput

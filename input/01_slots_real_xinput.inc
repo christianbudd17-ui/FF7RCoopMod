@@ -28,6 +28,17 @@ static volatile LONG g_DgPadCalls[2] = {0, 0}, g_DgPadOk[2] = {0, 0}, g_DgPadSti
 // is now us - loading by full path avoids us accidentally loading ourselves again).
 // ---------------------------------------------------------------------------------
 static HMODULE g_RealDll = nullptr;
+static int g_RealPrivate = 0;   // d1.2: 1 = the real XInput is the private copy (Epic), -1 copy failed, -2 copy didn't load, 0 = System32
+// d1.2: the Epic exe (its controller vtable at the Epic address holds the controller Tick - the same check as InstallCoopHooks,
+// usable before it: the real XInput is loaded on the game's first XInput call, before the hooks are installed)
+static bool IsEpicExe()
+{
+    uintptr_t base = (uintptr_t)GetModuleHandleW(nullptr);
+    uintptr_t* slot = (uintptr_t*)(base + 0x4C12890 + 129 * sizeof(uintptr_t));   // Epic RVA_PC_VTABLE + PC_TICK_SLOT (core/02)
+    MEMORY_BASIC_INFORMATION mbi{};
+    if (!base || !VirtualQuery(slot, &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) return false;
+    return *slot == base + 0x15F5990;   // RVA_PC_TICK
+}
 
 typedef DWORD(WINAPI* XInputGetState_t)(DWORD, XINPUT_STATE*);
 typedef DWORD(WINAPI* XInputSetState_t)(DWORD, XINPUT_VIBRATION*);
@@ -71,7 +82,32 @@ static bool LoadRealXInput()
     GetSystemDirectoryW(sysPath, MAX_PATH);
     wcscat_s(sysPath, L"\\xinput1_3.dll");
 
-    g_RealDll = LoadLibraryW(sysPath);
+    // d1.2 (Epic test 2026-12-08: the game crashed at once, twice - crash dump: ~3000 nested calls this DLL's XInputGetState
+    // -> System32 xinput1_3 -> EOSOVH-Win64-Shipping.dll -> this DLL's XInputGetState ...  until the stack ran out). The Epic
+    // version's overlay (EOS Overlay Hook) hooks the System32 xinput1_3 by name, and its hook passes the call on to the game's
+    // xinput1_3 = this DLL. On the Epic build the real XInput is therefore loaded from a private copy of the System32 file
+    // (FF7RCoopMod_xinput1_3_system.dll next to the game, made once) - the overlay doesn't know that module. Steam: as before.
+    g_RealPrivate = 0;
+    if (IsEpicExe())
+    {
+        wchar_t priv[MAX_PATH]{};
+        DWORD n = GetModuleFileNameW(nullptr, priv, MAX_PATH);
+        wchar_t* slash = (n && n < MAX_PATH) ? wcsrchr(priv, L'\\') : nullptr;
+        if (slash)
+        {
+            slash[1] = 0;
+            if (wcslen(priv) + 40 < MAX_PATH)
+            {
+                wcscat_s(priv, L"FF7RCoopMod_xinput1_3_system.dll");
+                WIN32_FILE_ATTRIBUTE_DATA a{}, b{};
+                bool same = GetFileAttributesExW(priv, GetFileExInfoStandard, &a) && GetFileAttributesExW(sysPath, GetFileExInfoStandard, &b) &&
+                            a.nFileSizeLow == b.nFileSizeLow && a.nFileSizeHigh == b.nFileSizeHigh;
+                if (!same && !CopyFileW(sysPath, priv, FALSE)) g_RealPrivate = -1;   // can't write the copy - the System32 one (+ the re-entry guard)
+                if (g_RealPrivate == 0) { g_RealDll = LoadLibraryW(priv); g_RealPrivate = g_RealDll ? 1 : -2; }
+            }
+        }
+    }
+    if (!g_RealDll) g_RealDll = LoadLibraryW(sysPath);
     if (!g_RealDll) return false;
 
     Real_XInputGetState = reinterpret_cast<XInputGetState_t>(GetProcAddress(g_RealDll, "XInputGetState"));
