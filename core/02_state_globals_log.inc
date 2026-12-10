@@ -18,15 +18,91 @@
 // per player so the two characters don't share it.
 // Players 2/3 join / leave with their JoinKey (F10 / Ctrl+F10) or JoinButton. (v2.0 used pad 2's BACK button, v2.1 Ctrl+F12.)
 
-static constexpr uintptr_t RVA_PC_VTABLE      = 0x4C16C90;
+// =================================================================================
+// dual (Steam + Epic, 2026-12-08): the game build and its addresses
+// The Epic exe is the same game build as the Steam one (compiled a day apart): every code address the mod uses is the same
+// except the PlayStation HID reader at the end of the code; the read-only tables (.rdata) moved -0x4400 and the globals
+// (.data) -0x9000 .. -0x9170 by region. Every address here was mapped through the game code that uses it and checked
+// (tables: same function pointers; tools in _ModDev\fork1\epic_tools, project doc FF7R_Epic_Compatibility.md).
+// The source keeps the Steam addresses; A(steamRva) gives the address in the running build. InstallCoopHooks sets
+// g_GameBuild (1 Steam, 2 Epic) from where the controller's Tick sits before anything else uses an address.
+// =================================================================================
+static int g_GameBuild = 0;   // 0 = not known yet (treated as Steam), 1 = Steam, 2 = Epic
+struct BuildAddr { uintptr_t steam, epic; };
+static const BuildAddr g_EpicAddr[] = {   // Steam RVA -> Epic RVA (only the ones that differ; sorted)
+    {0x3F878C0, 0x3F84400},
+    {0x4BCFA68, 0x4BCB668},
+    {0x4BCFA70, 0x4BCB670},
+    {0x4BCFA78, 0x4BCB678},
+    {0x4BCFB60, 0x4BCB760},
+    {0x4BE0370, 0x4BDBF70},
+    {0x4BE4E68, 0x4BE0A68},
+    {0x4BED120, 0x4BE8D20},
+    {0x4BED310, 0x4BE8F10},
+    {0x4BF1240, 0x4BECE40},
+    {0x4BF1260, 0x4BECE60},
+    {0x4BF1928, 0x4BED528},
+    {0x4BF24B0, 0x4BEE0B0},
+    {0x4BF24B8, 0x4BEE0B8},
+    {0x4BF24C0, 0x4BEE0C0},
+    {0x4BF24C8, 0x4BEE0C8},
+    {0x4BF77A0, 0x4BF33A0},
+    {0x4C16C90, 0x4C12890},
+    {0x4C29EB0, 0x4C25AB0},
+    {0x4D081C0, 0x4D03DC0},
+    {0x4D150B8, 0x4D10CB8},
+    {0x53BD480, 0x53B4480},
+    {0x53BD48C, 0x53B448C},
+    {0x57E9720, 0x57E06A0},
+    {0x57E99D0, 0x57E0950},
+    {0x57E9A0C, 0x57E098C},
+    {0x57E9AB0, 0x57E0A30},
+    {0x5825680, 0x581C600},
+    {0x5835720, 0x582C6A0},
+    {0x585A100, 0x5851080},
+    {0x5903B18, 0x58FAA98},
+    {0x5903B30, 0x58FAAB0},
+    {0x5903B60, 0x58FAAE0},
+    {0x5903BC0, 0x58FAB40},
+    {0x5903C08, 0x58FAB88},
+    {0x5903C20, 0x58FABA0},
+    {0x5903C50, 0x58FABD0},
+    {0x5903C68, 0x58FABE8},
+    {0x5903C80, 0x58FAC00},
+    {0x5903E30, 0x58FADB0},
+    {0x5903E48, 0x58FADC8},
+    {0x5903E60, 0x58FADE0},
+    {0x5903E78, 0x58FADF8},
+    {0x5920608, 0x5917580},
+    {0x59232D8, 0x591A258},
+    {0x59235C0, 0x591A540},
+    {0x59235D8, 0x591A558},
+    {0x59235F0, 0x591A570},
+    {0x5923AD0, 0x591AA30},
+    {0x59CA970, 0x59C1800},
+    {0x59CA980, 0x59C1810},
+    {0x59CAA08, 0x59C1898},
+};
+static uintptr_t A(uintptr_t steamRva)
+{
+    if (g_GameBuild != 2) return steamRva;
+    for (const BuildAddr& p : g_EpicAddr) if (p.steam == steamRva) return p.epic;
+    return steamRva;   // code address (the same in both builds)
+}
+static const char* GameBuildName() { return g_GameBuild == 2 ? "Epic" : g_GameBuild == 1 ? "Steam" : "unknown"; }
+
+static constexpr uintptr_t RVA_PC_VTABLE_S      = 0x4C16C90;
+#define RVA_PC_VTABLE A(RVA_PC_VTABLE_S)   // dual: A() = this address in the running build
 static constexpr int       PC_TICK_SLOT       = 129;
 static constexpr uintptr_t RVA_PC_TICK        = 0x15F5990;
 static constexpr uintptr_t RVA_GET_AXIS_PAIR  = 0x16E29C0;
 static constexpr uintptr_t RVA_KEY_HELD       = 0x16E26C0;
 static constexpr uintptr_t RVA_KEY_PRESSED    = 0x16E25C0;
 static constexpr uintptr_t RVA_GET_PARTY_MEM  = 0x15EF5B0;
-static constexpr uintptr_t RVA_GOBJ_OBJECTS    = 0x53BD480; // FUObjectItem* (24-byte items)
-static constexpr uintptr_t RVA_GOBJ_NUM        = 0x53BD48C; // int NumElements
+static constexpr uintptr_t RVA_GOBJ_OBJECTS_S    = 0x53BD480; // FUObjectItem* (24-byte items)
+#define RVA_GOBJ_OBJECTS A(RVA_GOBJ_OBJECTS_S)   // dual: A() = this address in the running build
+static constexpr uintptr_t RVA_GOBJ_NUM_S        = 0x53BD48C; // int NumElements
+#define RVA_GOBJ_NUM A(RVA_GOBJ_NUM_S)   // dual: A() = this address in the running build
 static constexpr uintptr_t OFF_LEADER_CHAR    = 0x6F8;
 
 // Per-character movement state kept on the player controller (found by listing every field

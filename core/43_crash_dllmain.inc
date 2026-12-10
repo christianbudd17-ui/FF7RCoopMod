@@ -25,6 +25,9 @@ static LONG CALLBACK CrashVeh(EXCEPTION_POINTERS* ep)
     DWORD code = ep->ExceptionRecord->ExceptionCode;
     if (code != 0xC0000005 && code != 0xC000001D && code != 0xC0000094 && code != 0xC00000FD && code != 0xC0000409 && code != 0xC0000374) return EXCEPTION_CONTINUE_SEARCH;
     static volatile LONG n = 0; if (InterlockedIncrement(&n) > 6) return EXCEPTION_CONTINUE_SEARCH;
+    // d1.2 (Epic crash dump 2026-12-08): a stack overflow leaves no room for this handler's buffers and log formatting - it
+    // overflowed again inside CoopLog and nothing reached the log. Such crashes are left to Windows' own crash dump.
+    if (code == 0xC00000FD) return EXCEPTION_CONTINUE_SEARCH;
     char where[300]; CrumbAddr((uintptr_t)ep->ExceptionRecord->ExceptionAddress, where, sizeof(where));
     unsigned long long acc = ep->ExceptionRecord->NumberParameters >= 2 ? ep->ExceptionRecord->ExceptionInformation[1] : 0;
     HMODULE self = nullptr; GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)&CrashVeh, &self);

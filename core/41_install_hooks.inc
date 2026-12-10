@@ -12,8 +12,8 @@ static void CoopOffPopup(const char* why)
     static LONG shown = 0;
     if (InterlockedExchange(&shown, 1)) return;   // once per session
     swprintf(text, 600, L"Co-op is switched off for this session: %hs.\n\n"
-                        L"This usually means the game was updated and the mod doesn't match it yet, or it isn't the Steam version (the Epic "
-                        L"version isn't supported yet). The game itself runs "
+                        L"This usually means the game was updated and the mod doesn't match it yet (the mod knows the Steam and Epic "
+                        L"Games versions of February 2026). The game itself runs "
                         L"normally, just without co-op.\n\n"
                         L"Details: FF7RCoopMod_Coop.log in the game's End\\Binaries\\Win64 folder.", why);
     HANDLE t = CreateThread(nullptr, 0, CoopOffBoxThread, text, 0, nullptr);
@@ -30,16 +30,27 @@ static void InstallCoopHooks()
     InstallDInputHooks();
 
     // Sanity check: the controller's vtable slot must point at the Tick we analyzed.
-    uintptr_t* slot = (uintptr_t*)(g_Base + RVA_PC_VTABLE + PC_TICK_SLOT * sizeof(uintptr_t));
-    // f1.334 (the author: "If someone put this .dll on their epic games version, would it fail?"): the slot is read only when
-    // it's readable - another game build (Epic, a future patch) has other code at these addresses
-    if (!Readable(slot, sizeof(uintptr_t)) || *slot != g_Base + RVA_PC_TICK)
+    // dual (2026-12-08): which build - the controller's vtable is at the Steam or the Epic address (the Tick itself is the same
+    // code in both); every other version-specific address follows from g_GameBuild (A(), core/02). Set before anything uses one.
+    // f1.334: each slot is read only when it's readable - another game build (a future patch) has other code at these addresses
+    for (int b = 1; b <= 2 && !g_GameBuild; ++b)
     {
-        CoopLog("HOOK FAILED: controller Tick slot holds %p, expected %p - game version differs, co-op disabled", Readable(slot, sizeof(uintptr_t)) ? (void*)*slot : nullptr, (void*)(g_Base + RVA_PC_TICK));
+        g_GameBuild = b;
+        uintptr_t* s = (uintptr_t*)(g_Base + RVA_PC_VTABLE + PC_TICK_SLOT * sizeof(uintptr_t));
+        if (!Readable(s, sizeof(uintptr_t)) || *s != g_Base + RVA_PC_TICK) g_GameBuild = 0;
+    }
+    uintptr_t* slot = (uintptr_t*)(g_Base + A(RVA_PC_VTABLE_S) + PC_TICK_SLOT * sizeof(uintptr_t));   // (Steam's if neither matched)
+    if (!g_GameBuild)
+    {
+        CoopLog("HOOK FAILED: controller Tick slot holds %p, expected %p (neither the Steam nor the Epic build) - game version differs, co-op disabled", Readable(slot, sizeof(uintptr_t)) ? (void*)*slot : nullptr, (void*)(g_Base + RVA_PC_TICK));
         g_CoopOff = true;   // DirectInput controllers read normally again (finding #39)
         CoopOffPopup("the game's version differs from the one the mod was made for");
         return;
     }
+    CoopLog("GAME BUILD: %s version (the controller's vtable at exe+0x%llX)", GameBuildName(), (unsigned long long)A(RVA_PC_VTABLE_S));
+    CoopLog("XINPUT: the real XInput = %s", g_RealPrivate == 1 ? "a private copy (FF7RCoopMod_xinput1_3_system.dll - the Epic overlay hooks the System32 one)" :
+        g_RealPrivate == -1 ? "System32's - the private copy couldn't be written (the re-entry guard keeps the Epic overlay from looping)" :
+        g_RealPrivate == -2 ? "System32's - the private copy didn't load (the re-entry guard keeps the Epic overlay from looping)" : "System32's xinput1_3.dll");
 
     static const unsigned char exAxis[14]    = {0x48,0x89,0x5c,0x24,0x18,0x55,0x56,0x57,0x41,0x54,0x41,0x55,0x41,0x56};
     static const unsigned char exHeld[15]    = {0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74,0x24,0x10,0x57,0x48,0x83,0xec,0x40};
