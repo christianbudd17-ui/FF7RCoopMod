@@ -7,7 +7,7 @@ static uint64_t GpKeyF(const char* want)
         state = 1;
         for (int i = 0; i < 24; ++i)
         {
-            unsigned char* k = (unsigned char*)(g_Base + 0x5920608 + i * 0x18);
+            unsigned char* k = (unsigned char*)(g_Base + A(0x5920608) + i * 0x18);
             f[i] = *(uint64_t*)k; nm[i][0] = 0;
             if (f[i]) NameOf(k - 0x18, nm[i], sizeof(nm[i]));
         }

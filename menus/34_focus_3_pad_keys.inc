@@ -45,7 +45,7 @@ static bool CtxGate(int p, int* outN)
     {
         unsigned char* o = *(unsigned char**)(d + (size_t)i * 16); unsigned char* k = *(unsigned char**)(d + (size_t)i * 16 + 8);
         if (!o || !k || !Readable(k, 0x10) || *(int*)(k + 8) <= 0 || !Readable(o, 0x4F0)) continue;
-        if (*(uintptr_t*)o == g_Base + 0x4BE4E68 && *(void**)(o + 0x4E8) == cc) return true;
+        if (*(uintptr_t*)o == g_Base + A(0x4BE4E68) && *(void**)(o + 0x4E8) == cc) return true;
     }
     return false;
 }
@@ -57,7 +57,7 @@ static bool CtxSendKey(int p, const char* key, bool down, bool rep)
     uint64_t fn = GpKeyF(key);
     if (!mgr || !Orig_ProcKeyDown || !Orig_ProcKeyUp || !fn || !g_SlateApp) return false;
     alignas(16) unsigned char ev[0x40] = {};
-    *(void**)ev = (void*)(g_Base + 0x4BE0370);   // FKeyEvent vtable; modifiers 0, user 0, no event path, no key details (looked up by the game)
+    *(void**)ev = (void*)(g_Base + A(0x4BE0370));   // FKeyEvent vtable; modifiers 0, user 0, no event path, no key details (looked up by the game)
     ev[0x10] = rep ? 1 : 0;
     *(uint64_t*)(ev + 0x20) = fn;
     unsigned char snap[0x1A]; memcpy(snap, mgr + 0x52, sizeof(snap));   // "last input user / device" flags stay player 1's
@@ -189,8 +189,8 @@ static void InstallFocusLogHooks()
     if (g_FCtxOn)
     {
         bool ok = Orig_FPush && Orig_FPushR && Orig_FPop && Orig_FSetFocus && Orig_FSetChild;
-        uintptr_t* st = (uintptr_t*)(g_Base + 0x4BF24B8);   // processor Tick / KeyDown / KeyUp slots
-        uintptr_t* sd = (uintptr_t*)(g_Base + 0x4BF24C0); uintptr_t* su = (uintptr_t*)(g_Base + 0x4BF24C8);
+        uintptr_t* st = (uintptr_t*)(g_Base + A(0x4BF24B8));   // processor Tick / KeyDown / KeyUp slots
+        uintptr_t* sd = (uintptr_t*)(g_Base + A(0x4BF24C0)); uintptr_t* su = (uintptr_t*)(g_Base + A(0x4BF24C8));
         if (ok && *st == g_Base + 0x1434550 && *sd == g_Base + 0x1436720 && *su == g_Base + 0x1438280)
         {
             Orig_ProcTick = (ProcTick_t)*st; Orig_ProcKeyDown = (ProcKey_t)*sd; Orig_ProcKeyUp = (ProcKey_t)*su;

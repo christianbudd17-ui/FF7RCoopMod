@@ -23,7 +23,7 @@ static bool FocusLogOk(unsigned char* mgr)
         checked = true;
         uintptr_t vt = *(uintptr_t*)mgr;
         CoopLog("FOCUS: focus manager %p - the game's pointer %p (%s), vtable %llx (%s); per-player focus contexts %s",   // (no UI dispatcher part)
-            mgr, FocusMgr(), mgr == FocusMgr() ? "same" : "DIFFERENT", (unsigned long long)(vt - g_Base), vt == g_Base + 0x4BF24B0 ? "expected" : "NOT the expected 4BF24B0",
+            mgr, FocusMgr(), mgr == FocusMgr() ? "same" : "DIFFERENT", (unsigned long long)(vt - g_Base), vt == g_Base + A(0x4BF24B0) ? "expected" : "NOT the expected 4BF24B0",
             g_FCtxOn ? "ON" : "off");
     }
     return mgr == FocusMgr();

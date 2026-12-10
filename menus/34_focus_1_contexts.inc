@@ -19,7 +19,7 @@ static constexpr int OWNER_GONE = -1;         // the widget is gone / unreadable
 static constexpr int OWNER_EMPTY_PATH = -2;   // the focus path is empty (PathLeafOwner)
 static constexpr int OWNER_NULL_WIDGET = -3;  // a hook argument with no widget in it (OwnerOfArg)
 static constexpr int OWNER_NO_ARG = -4;       // a hook argument that isn't there (OwnerOfArg)
-static unsigned char* FocusMgr() { return g_Base ? *(unsigned char**)(g_Base + 0x59CA980) : nullptr; }
+static unsigned char* FocusMgr() { return g_Base ? *(unsigned char**)(g_Base + A(0x59CA980)) : nullptr; }
 // player p's battle command system (1 = the game's own, 2 / 3 = the mod-built ones; player 3's may be swapped in)
 static unsigned char* BcmOf(int p)
 {

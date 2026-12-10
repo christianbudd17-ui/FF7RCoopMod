@@ -11,11 +11,11 @@ typedef void* (*GMallocFn)(void*, size_t, uint32_t);
 typedef void (*BcmCtor_t)(void*);
 // (review B18): player 1's battle command system (the game's own) and a command system's Command_C widget (its weak
 // reference at +0x300) - each was written out at every use (4x / 7x)
-static unsigned char* MainBcm() { return *(unsigned char**)(g_Base + 0x59CAA08); }
+static unsigned char* MainBcm() { return *(unsigned char**)(g_Base + A(0x59CAA08)); }
 static void* BcmCmdC(unsigned char* b) { return b ? ResolveWeak(*(int*)(b + BCM_CMDC_INDEX), *(int*)(b + BCM_CMDC_SERIAL)) : nullptr; }
 static float* SlowChannel()
 {
-    unsigned char* g = *(unsigned char**)(g_Base + 0x57E9AB0);
+    unsigned char* g = *(unsigned char**)(g_Base + A(0x57E9AB0));
     if (!g || !Readable(g + 0x3D0, 8)) return nullptr;
     unsigned char* ts = *(unsigned char**)(g + 0x3D0);
     if (!ts || !Readable(ts + 0x500, 0x40)) return nullptr;
@@ -66,11 +66,11 @@ static void InstallCmdKeyFwd(void* anyCmdC)
     static const uintptr_t slotR[4] = {0x4BCFA68, 0x4BCFA70, 0x4BCFA78, 0x4BCFB60}, fnR[4] = {0x1218E40, 0x1219320, 0x1219A90, 0x1218750};
     void* hk[4] = {(void*)Hook_CmdKey0, (void*)Hook_CmdKey1, (void*)Hook_CmdKey2, (void*)Hook_CmdKey3};
     uintptr_t vt = anyCmdC ? *(uintptr_t*)anyCmdC : 0;
-    bool same = vt && vt <= g_Base + slotR[0] && g_Base + slotR[3] < vt + 0x1000;
+    bool same = vt && vt <= g_Base + A(slotR[0]) && g_Base + A(slotR[3]) < vt + 0x1000;   // dual: slotR are Steam RVAs
     CoopLog("CMDKEY: Command_C vtable %p (%s the patched table)", (void*)(vt ? vt - g_Base : 0), same ? "is" : "is NOT");
     for (int i = 0; i < 4; ++i)
     {
-        uintptr_t* slot = (uintptr_t*)(g_Base + slotR[i]);
+        uintptr_t* slot = (uintptr_t*)(g_Base + A(slotR[i]));
         if (*slot != g_Base + fnR[i]) { CoopLog("CMDKEY: slot %d holds %p, expected %p - not hooked", i, (void*)(*slot - g_Base), (void*)fnR[i]); continue; }
         Orig_CmdKey[i] = (CmdKeyEv_t)*slot;
         DWORD old; VirtualProtect(slot, sizeof(uintptr_t), PAGE_READWRITE, &old);
@@ -81,7 +81,7 @@ static void InstallCmdKeyFwd(void* anyCmdC)
 }
 static unsigned char* Bcm2Make()
 {
-    void* gm = *(void**)(g_Base + 0x5825680);
+    void* gm = *(void**)(g_Base + A(0x5825680));
     static int fails = 0;   // logged a few times only (it was tried every update); without it this player has no shortcut palette
     if (!gm) { if (++fails <= 3) CoopLog("CMD2: player %d's command system can't be built yet (no game allocator) - no shortcut palette for them until it is", g_Player->num); return nullptr; }
     void* mem = ((GMallocFn)((*(void***)gm)[2]))(gm, 0x5D0, 0);
