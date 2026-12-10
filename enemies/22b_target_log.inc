@@ -14,7 +14,8 @@
 // battle's end. Target-change lines capped at 1500 per session (was 600).
 // =================================================================================
 static constexpr uintptr_t RVA_HATE_PARAM = 0xB7A500;     // int GetParam(const entry*, int default) - lookup by name
-static constexpr uintptr_t RVA_HATE_TABLE = 0x5835720;    // 3 rows x 0x58: initial values, the 4 rates, their random ranges
+static constexpr uintptr_t RVA_HATE_TABLE_S = 0x5835720;    // 3 rows x 0x58: initial values, the 4 rates, their random ranges
+#define RVA_HATE_TABLE A(RVA_HATE_TABLE_S)   // dual: A() = this address in the running build
 typedef int (*HateParam_t)(const void* entry, int def);
 struct TlEnemy { int idx = -1, ser = 0; void* ctrl = nullptr; bool ctrlChecked = false; void* lastTgt = nullptr; ULONGLONG since = 0; char lastName[24] = "nobody"; int lastWho = 4; };
 static TlEnemy g_Tl[32];
@@ -99,9 +100,11 @@ static void TlLogRates(void* enemy)
     static int ok = -1;
     if (ok < 0)
     {   // this exe: the rate table address at 0x93F28D (lea rcx, [rip+0x4EF648C]) and GetParam's first bytes
-        static const unsigned char lea[] = {0x48, 0x8D, 0x0D, 0x8C, 0x64, 0xEF, 0x04};
+        static const unsigned char leaSteam[] = {0x48, 0x8D, 0x0D, 0x8C, 0x64, 0xEF, 0x04};
+        static const unsigned char leaEpic[]  = {0x48, 0x8D, 0x0D, 0x0C, 0xD4, 0xEE, 0x04};   // dual: the same lea - the table moved -0x9080
+        const unsigned char* lea = g_GameBuild == 2 ? leaEpic : leaSteam;
         static const unsigned char fn[] = {0x48, 0x89, 0x5C, 0x24, 0x08, 0x48, 0x89, 0x6C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57};
-        ok = (memcmp((void*)(g_Base + 0x93F28D), lea, sizeof(lea)) == 0 && memcmp((void*)(g_Base + RVA_HATE_PARAM), fn, sizeof(fn)) == 0) ? 1 : 0;
+        ok = (memcmp((void*)(g_Base + 0x93F28D), lea, sizeof(leaSteam)) == 0 && memcmp((void*)(g_Base + RVA_HATE_PARAM), fn, sizeof(fn)) == 0) ? 1 : 0;
         if (!ok) CoopLog("TARGETLOG: hate rates can't be read (this game version's code doesn't match)");
     }
     if (!ok) return;
