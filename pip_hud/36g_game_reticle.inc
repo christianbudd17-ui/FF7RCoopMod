@@ -32,7 +32,7 @@ static unsigned char* TiMakeClone()
     if (!c) return nullptr;
     memset(c, 0, 0x60);
     ((void (*)(void*))(g_Base + 0xD82980))(c);            // FGCObject base (the garbage collector)
-    *(void**)c = (void*)(g_Base + 0x4BF1240);             // the target icon manager's vtable (as 0x13B207B)
+    *(void**)c = (void*)(g_Base + A(0x4BF1240));             // the target icon manager's vtable (as 0x13B207B)
     ((BitInit_t)(g_Base + 0x63F170))(c + 0x18, 0, 0);     // the icon set's allocation bits (as 0x13B208E)
     *(int*)(c + 0x38) = -1; *(int*)(c + 0x3C) = 0;
     return c;

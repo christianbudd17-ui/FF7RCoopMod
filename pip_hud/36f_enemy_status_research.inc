@@ -78,7 +78,7 @@ static unsigned char* EsMakeClone()
     if (!c) return nullptr;
     memset(c, 0, 0x118);
     ((void (*)(void*))(g_Base + 0xD82980))(c);            // FGCObject base: registers it with the garbage collector
-    *(void**)c = (void*)(g_Base + 0x4BF1260);             // the enemy status manager's vtable (as 0x13B25F9)
+    *(void**)c = (void*)(g_Base + A(0x4BF1260));             // the enemy status manager's vtable (as 0x13B25F9)
     ((BitInit_t)(g_Base + 0x63F170))(c + 0x18, 0, 0);     // the entries' allocation bits (as 0x13B260C)
     *(int*)(c + 0x38) = -1; *(int*)(c + 0x3C) = 0;
     *(int*)(c + 0x78) = -1; *(int*)(c + 0x80) = -1;

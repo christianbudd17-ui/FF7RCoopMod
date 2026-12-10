@@ -564,7 +564,7 @@ static float Hook_VpDpi(void* self)
 static void MonDpiHookInstall()
 {
     static bool done = false; if (done) return; done = true;
-    void** slot = (void**)(g_Base + 0x4D081C0);
+    void** slot = (void**)(g_Base + A(0x4D081C0));
     if (!Readable(slot, 8) || (uintptr_t)*slot != g_Base + 0x13A9480) { CoopLog("UIDPI: the DPI rule slot doesn't hold 0x13A9480 - not hooked"); return; }
     DWORD old; if (!VirtualProtect(slot, 8, PAGE_READWRITE, &old)) { CoopLog("UIDPI: VirtualProtect failed"); return; }
     g_DpiRuleOrig = (DpiRule_t)*slot; *slot = (void*)&Hook_DpiRule;
@@ -599,7 +599,7 @@ static bool HudP1Part(float clipX, float clipY, float* x0, float* w)
 static uintptr_t Hook_RootDraw(void* self, void* ctx, float* geo, float* clip, void* a5, void* a6, void* a7, void* a8)
 {
     static int lg = 0, lgSkip = 0;
-    void* root = Readable((void*)(g_Base + 0x585A100), 8) ? *(void**)(g_Base + 0x585A100) : nullptr;
+    void* root = Readable((void*)(g_Base + A(0x585A100)), 8) ? *(void**)(g_Base + A(0x585A100)) : nullptr;
     int mode = g_Cfg.monHudMap;
     if (!g_RootDrawOrig) return 0;
     if (!g_RootDrawOn || mode <= 0 || self != root || !geo || !Readable(geo, 56) || !g_GameHwnd)
@@ -674,7 +674,7 @@ static uintptr_t Hook_RootDraw(void* self, void* ctx, float* geo, float* clip, v
         {
             ++lg; lw = Wv; lh = Hv; lsx = sx; lox = ox;
             int rtW = 0, rtH = 0; void* rt = nullptr;
-            unsigned char* sc = (unsigned char*)(g_Base + 0x5923AD0);
+            unsigned char* sc = (unsigned char*)(g_Base + A(0x5923AD0));
             if (Readable(sc + 0x110, 8)) rt = *(void**)(sc + 0x110);
             if (Readable(sc + 0x240, 8)) { rtW = *(int*)(sc + 0x240); rtH = *(int*)(sc + 0x244); }
             CoopLog("HUDMAP: map %d - game geometry %.0fx%.0f scale %.3f (target %.0fx%.0f; renderer's InGameUI target %dx%d %s), window %.0fx%.0f, "
@@ -757,15 +757,15 @@ static float MonCvarF(uintptr_t rva, bool* ok)
 static float g_PaniniGame = -1.f; static bool g_PaniniOff = false;
 static void MonPaniniLog(const char* why)
 {
-    bool o1, o2, o3, o4; float d = MonCvarF(0x59235C0, &o1), sv = MonCvarF(0x59235D8, &o2), fit = MonCvarF(0x59235F0, &o3);
-    int q = 0; { void** pp = (void**)(g_Base + 0x59232D8); o4 = Readable(pp, 8) && *pp && Readable(*pp, 4); if (o4) q = *(int*)*pp; }
+    bool o1, o2, o3, o4; float d = MonCvarF(A(0x59235C0), &o1), sv = MonCvarF(A(0x59235D8), &o2), fit = MonCvarF(A(0x59235F0), &o3);
+    int q = 0; { void** pp = (void**)(g_Base + A(0x59232D8)); o4 = Readable(pp, 8) && *pp && Readable(*pp, 4); if (o4) q = *(int*)*pp; }
     CoopLog("PANINI: %s - r.Upscale.Panini.D %s%.3f, S %s%.3f, ScreenFit %s%.3f, r.Upscale.Quality %s%d", why, o1 ? "" : "(not readable) ", d, o2 ? "" : "(not readable) ", sv,
         o3 ? "" : "(not readable) ", fit, o4 ? "" : "(not readable) ", q);
 }
 static void MonPaniniSet(bool span)
 {
     if (!g_Cfg.monNoPanini) return;
-    bool ok; float d = MonCvarF(0x59235C0, &ok);
+    bool ok; float d = MonCvarF(A(0x59235C0), &ok);
     if (!ok) return;
     if (span && !g_PaniniOff)
     {

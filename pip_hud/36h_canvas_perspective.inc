@@ -167,7 +167,7 @@ static int Hook_CanvasPaintI(void* iface, void* a2, float* geo, void* a4, int* r
     // the overlay maps it by width, centred) - so finding the player's part doesn't depend on what the rectangle means
     float Tw = Wrt, Th = Hrt;
     {
-        unsigned char* sc = (unsigned char*)(g_Base + 0x5923AD0);
+        unsigned char* sc = (unsigned char*)(g_Base + A(0x5923AD0));
         if (Readable(sc + 0x240, 8)) { int tw = *(int*)(sc + 0x240), th = *(int*)(sc + 0x244); if (tw >= 256 && th >= 144 && tw <= 16384 && th <= 16384) { Tw = (float)tw; Th = (float)th; } }
     }
     float k = Tw / Wv;
@@ -216,7 +216,7 @@ static void CanvasPaintInstall()
         if (!doneI)
         {
             doneI = true;
-            void** slot = (void**)(g_Base + 0x4BED120);
+            void** slot = (void**)(g_Base + A(0x4BED120));
             DWORD old;
             if (Readable(slot, 8) && (uintptr_t)*slot == g_Base + 0x14E69F0 && VirtualProtect(slot, 8, PAGE_READWRITE, &old))
             {
@@ -233,7 +233,7 @@ static void CanvasPaintInstall()
     g_CanvasPaintOrig = (CanvasPaint_t)(g_Base + 0x14E57B0);   // f1.328 (code review #8): before any slot
     for (uintptr_t v : vts)
     {
-        void** slot = (void**)(g_Base + v);
+        void** slot = (void**)(g_Base + A(v));   // dual: vts are Steam RVAs
         if (!Readable(slot, 8) || (uintptr_t)*slot != g_Base + 0x14E57B0) { CoopLog("MENUTILT: vtable slot %llX doesn't hold 0x14E57B0 - skipped", (unsigned long long)v); continue; }
         DWORD old; if (!VirtualProtect(slot, 8, PAGE_READWRITE, &old)) continue;
         *slot = (void*)&Hook_CanvasPaint;
