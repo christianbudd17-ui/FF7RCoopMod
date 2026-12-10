@@ -24,7 +24,7 @@ enum Channel : uint8_t { CHANNEL_NONE = 0, CHANNEL_XINPUT = 1 };
 
 // exeBase = the game exe's base address. CHANNEL_XINPUT patches the game; it checks every slot first and changes
 // nothing (falls back to NONE, logged) if the game's code isn't the version this was made for.
-bool Start(Channel ch, LogFn log, uintptr_t exeBase);
+bool Start(Channel ch, LogFn log, uintptr_t exeBase, bool epic = false);   // dual: epic = the Epic Games build
 Channel Active();
 const char* ChannelName(Channel ch);
 bool GameInDirectInputMode();   // the game's flag right now (false if unknown)

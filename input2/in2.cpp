@@ -2,6 +2,7 @@
 // (review #19): the channels are in their own files - in2_hid.cpp (PlayStation / HID), in2_dinput.cpp (DirectInput),
 // in2_xinput.cpp (XInput slots); what they share is in in2_internal.h.
 // Its own translation unit: nothing here reads or writes the old code's variables.
+#include <cctype>
 #include "in2_internal.h"
 
 namespace in2 {
@@ -128,7 +129,8 @@ void SetIdentity(Dev& d, uint16_t vid, uint16_t pid, const char* name)
     d.sony = SonyKind(d.pub.vid, d.pub.pid);
     d.pub.layout = d.pub.xinputFamily ? LAYOUT_XBOX : d.sony ? LAYOUT_PLAYSTATION : LAYOUT_GENERIC;
     bool was = d.pub.gamepad;
-    d.pub.gamepad = LooksLikeGamepad(d.pub.xinputFamily, d.sony != 0, d.hidUsage, d.diType, d.diButtons, d.diAxes);
+    d.pub.gamepad = LooksLikeGamepad(d.pub.xinputFamily, d.sony != 0, d.hidUsage, d.diType, d.diButtons, d.diAxes)
+                    && (d.pub.xinputFamily || d.sony || !NameSaysNotGamepad(d.pub.name));   // d1.3
     if (d.pub.present && was != d.pub.gamepad)
         LOG("INPUT2: #%d %s - %s (DirectInput type 0x%02X, %d buttons, %d axes; HID usage %d)", d.pub.id, d.pub.name,
             d.pub.gamepad ? "a gamepad" : "not a gamepad - Auto never picks it", d.diType, d.diButtons, d.diAxes, d.hidUsage);
@@ -236,6 +238,8 @@ void UpdatePresence()
             char ds[160]; DescribeTo(d.pub, ds, sizeof(ds));
             LOG("INPUT2: %s %s", present ? "+ controller" : "- controller gone:", ds);
             LOG("INPUT2 PATH: #%d %s", d.pub.id, d.pub.path);   // the Windows device path only in the detailed log (a PC-specific id)
+            if (present) LOG("INPUT2 CAPS: #%d %s - %s (DirectInput type 0x%02X, %d buttons, %d axes; HID usage %d)", d.pub.id, d.pub.name,   // d1.3
+                             d.pub.gamepad ? "a gamepad" : "not a gamepad - Auto never picks it", d.diType, d.diButtons, d.diAxes, d.hidUsage);
         }
     }
 }
@@ -341,6 +345,19 @@ bool Start(const Host& host)
 
 bool Running() { return g_running != 0; }
 
+// d1.3 (Epic test 2026-12-08: Auto picked "T500 RS Gear Shift" 044F:B660 as player 1's controller - it calls itself a
+// joystick with enough buttons / axes): a device whose name says what it is never counts as a gamepad (Xbox-family and
+// PlayStation pads excepted - LooksLikeGamepad's own first rule)
+bool NameSaysNotGamepad(const char* name)
+{
+    static const char* words[] = {"shift", "wheel", "pedal", "handbrake", "hand brake", "throttle", "rudder", "flight", "hotas",
+                                  "racing", "button box", "buttonbox", "yoke", "stick shift", "sequential", "clubsport", "fanatec", "moza"};
+    char low[96] = ""; size_t i = 0;
+    for (; name && name[i] && i < sizeof(low) - 1; ++i) low[i] = (char)tolower((unsigned char)name[i]);
+    low[i] = 0;
+    for (const char* w : words) if (strstr(low, w)) return true;
+    return false;
+}
 bool LooksLikeGamepad(bool xinputFamily, bool sony, int hidUsage, int diType, int diButtons, int diAxes)
 {
     if (xinputFamily || sony) return true;

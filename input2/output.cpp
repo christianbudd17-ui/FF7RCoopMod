@@ -7,14 +7,14 @@ namespace output {
 namespace {
 
 // FEndDirectInput (the game's DirectInput IInputDevice, module "EndDirectInput")
-constexpr uintptr_t RVA_EDI_VTABLE = 0x4C29EB0;
+uintptr_t RVA_EDI_VTABLE = 0x4C29EB0;   // dual: Steam; Epic 0x4C25AB0 (Start, epic = true)
 constexpr int SLOT_TICK = 1, SLOT_SELECT = 17, SLOT_SELECT_PRODUCT = 18, SLOT_DESELECT = 19;
 constexpr uintptr_t FN_TICK = 0x16E9F90;            // IInputDevice::Tick(float)
 constexpr uintptr_t FN_SELECT = 0x16EA980;          // bool Select(const FGuid* instance, const FGuid* product)
 constexpr uintptr_t FN_SELECT_PRODUCT = 0x16EAC70;  // bool SelectProduct(const FGuid* product) - every pad of that product
 constexpr uintptr_t FN_DESELECT = 0x16EAF60;        // void DeselectAll()
 constexpr size_t    OFF_SELECTED_NUM = 0x28;        // TArray<TSharedPtr<device>> at +0x20: the selected controllers
-constexpr uintptr_t RVA_DI_MODE = 0x57E9A0C;        // bool: the game reads gamepads through DirectInput (else XInput)
+uintptr_t RVA_DI_MODE = 0x57E9A0C;        // dual: Steam; Epic 0x57E098C. bool: the game reads gamepads through DirectInput (else XInput)
 
 typedef void (*Tick_t)(void* self, float dt);
 typedef void (*Deselect_t)(void* self);
@@ -91,8 +91,9 @@ const char* ChannelName(Channel ch)
     }
 }
 
-bool Start(Channel ch, LogFn log, uintptr_t exeBase)
+bool Start(Channel ch, LogFn log, uintptr_t exeBase, bool epic)
 {
+    if (epic) { RVA_EDI_VTABLE = 0x4C25AB0; RVA_DI_MODE = 0x57E098C; }   // dual (2026-12-08): the Epic build's table / global (code addresses are the same)
     if (g_started) return true;
     g_started = true; g_log = log; g_base = exeBase;
     g_ch = CHANNEL_NONE;

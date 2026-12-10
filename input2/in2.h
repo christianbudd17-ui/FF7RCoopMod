@@ -80,6 +80,7 @@ struct Device
 // HID usage (5 = gamepad); a "joystick" (DirectInput 0x14 / HID usage 4) only with at least 8 buttons and 2 axes
 // (cheap pads often call themselves joysticks; pedals have axes but no buttons). Unknown (no DirectInput info yet) = no.
 bool LooksLikeGamepad(bool xinputFamily, bool sony, int hidUsage, int diType, int diButtons, int diAxes);
+bool NameSaysNotGamepad(const char* name);   // d1.3: "Gear Shift", "Wheel", "Pedals" ... never a gamepad
 
 bool Start(const Host& host);   // starts the background thread; false = couldn't (logged)
 bool Running();
