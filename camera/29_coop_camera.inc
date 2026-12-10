@@ -13,7 +13,8 @@
 // Only applied while the camera's view target is player 1's character (or the controller), so
 // cutscene cameras and ability camera shots are left completely alone. View target changes are logged.
 // Not done yet: wall collision for the extra zoom (it can poke through walls in tight spaces).
-static constexpr uintptr_t RVA_ENDPCM_VTABLE = 0x4D150B8;
+static constexpr uintptr_t RVA_ENDPCM_VTABLE_S = 0x4D150B8;
+#define RVA_ENDPCM_VTABLE A(RVA_ENDPCM_VTABLE_S)   // dual: A() = this address in the running build
 static constexpr int       PCM_UPDATECAMERA_SLOT = 198;
 static constexpr uintptr_t RVA_ENDPCM_UPDATECAMERA = 0x1687090;
 typedef void (*UpdateCamera_t)(void* pcm, float dt);
