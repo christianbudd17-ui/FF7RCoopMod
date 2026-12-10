@@ -1,0 +1,125 @@
+# Builds the mod from this source code and attaches the player zip to a GitHub release.
+#
+# HOW TO RELEASE: Releases > "Draft a new release" > new tag (e.g. v1.0-beta) > Publish.
+# GitHub then builds xinput1_3.dll and FF7RCoopMod_Settings.exe on its own servers, packs the zip
+# (FF7RCoopMod_<version>.zip, named from COOP_MOD_VERSION in dllmain.cpp) and adds it to that release
+# a few minutes later. Nobody has to compile anything to play.
+#
+# Test run without a release: Actions > "Build release" > "Run workflow" - the zip is then a download
+# on that run's page (Artifacts) instead.
+#
+# Each build also gets a GitHub "build provenance" attestation, so anyone can check that a downloaded
+# file was built here from this code:  gh attestation verify xinput1_3.dll -R <owner>/<repo>
+
+name: Build release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write       # attach the zip to the release
+  id-token: write       # build attestation
+  attestations: write   # build attestation
+
+jobs:
+  dll:
+    name: Build xinput1_3.dll
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the compiler (mingw-w64, POSIX-threads variant - the one every build used)
+        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
+      - name: Build
+        run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dll
+          path: xinput1_3.dll
+          if-no-files-found: error
+
+  app:
+    name: Build FF7RCoopMod_Settings.exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build (PyInstaller, same options as tools/build_exe.sh)
+        shell: bash
+        run: |
+          python -m pip install pyinstaller==6.11.1
+          mkdir -p out/exe
+          cp FF7RCoopMod_Settings.pyw out/exe/FF7RCoopMod_Settings.py
+          cp tools/exe/version_info.txt out/exe/
+          cd out/exe
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --noupx --name FF7RCoopMod_Settings --version-file version_info.txt FF7RCoopMod_Settings.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: out/exe/dist/FF7RCoopMod_Settings.exe
+          if-no-files-found: error
+
+  package:
+    name: Make the player zip
+    needs: [dll, app]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+          merge-multiple: true
+      - name: Pack FF7RCoopMod_<version>.zip
+        id: pack
+        run: |
+          set -e
+          FULL=$(sed -n 's/^#define COOP_MOD_VERSION "\([^"]*\)".*/\1/p' dllmain.cpp)   # 1.0 beta (d1.3 Steam + Epic)
+          NAME=$(echo "$FULL" | sed 's/ (.*//')                                          # 1.0 beta
+          BUILD=$(echo "$FULL" | sed -n 's/.*(\(.*\)).*/\1/p')                           # d1.3 Steam + Epic
+          [ -n "$NAME" ] || { echo "COOP_MOD_VERSION not found in dllmain.cpp"; exit 1; }
+          DIR="FF7RCoopMod_$(echo "$NAME" | tr ' ' '_')"                                  # FF7RCoopMod_1.0_beta
+          ZIP="$DIR.zip"
+
+          # layout (2026-12-10): README.txt on top; "Copy into game folder" = everything a player copies next to
+          # ff7remake_.exe; "Extras" = not needed to play (license, checksums, the settings app as a Python script)
+          S="stage/$DIR"
+          C="$S/Copy into game folder"
+          X="$S/Extras"
+          mkdir -p "$C" "$X" dist
+          cp built/xinput1_3.dll built/FF7RCoopMod_Settings.exe "$C/"
+          cp -r release/FF7RCoopMod_Profiles "$C/"
+          cp README_RELEASE_DRAFT.txt "$S/README.txt"
+          cp LICENSE.txt FF7RCoopMod_Settings.pyw "$X/"
+          {
+            echo "FF7RCoopMod $NAME - build $BUILD"
+            echo "Built by GitHub Actions from https://github.com/$GITHUB_REPOSITORY commit $GITHUB_SHA"
+            echo ""
+            echo "SHA-256 checksums, paths from the $DIR folder (to check a file on Windows: certutil -hashfile <file> SHA256):"
+            (cd "$S" && find . -type f ! -name CHECKSUMS.txt | sed 's|^\./||' | LC_ALL=C sort | while read -r f; do
+               echo "$(sha256sum "$f" | cut -d' ' -f1)  $f"
+             done)
+          } > "$X/CHECKSUMS.txt"
+          (cd stage && zip -q -r -X "../dist/$ZIP" "$DIR")
+          cat "$X/CHECKSUMS.txt"
+          echo "zip=dist/$ZIP" >> "$GITHUB_OUTPUT"
+      - name: Build attestation (proof these files were built here from this code)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            built/xinput1_3.dll
+            built/FF7RCoopMod_Settings.exe
+            ${{ steps.pack.outputs.zip }}
+      - name: Attach the zip to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.pack.outputs.zip }}" --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Keep the zip on the run page (test runs)
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: player-zip
+          path: ${{ steps.pack.outputs.zip }}
