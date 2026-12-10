@@ -1,5 +1,54 @@
 fork1 changelog (newest first). Base: v19.8 (stable, md5 7cd44b01cad22c95a9fbd877469fa9d2).
 
+zip layout (2026-12-10, branch dual) - the player zip: README.txt on top, "Copy into game folder" (xinput1_3.dll,
+  FF7RCoopMod_Settings.exe, FF7RCoopMod_Profiles) and "Extras" (LICENSE.txt, CHECKSUMS.txt, FF7RCoopMod_Settings.pyw).
+  - The author (before the install video): "Should we put the three files in a folder inside the zip?" - yes. README install
+    step 2 reworded; .github/workflows/release.yml (the GitHub build, was the project doc FF7R_release_workflow.yml) packs
+    the same layout (packaging step simulated here: the same 14 entries as the hand-made zip).
+
+d1.3 README (2026-12-10, branch dual) - README for Steam + Epic (before the install video).
+  - Requirements: Steam or Epic Games Store version (detected by itself). Install: the Epic folder; the settings app and
+    profiles no longer "(optional)" (the author, 2026-11-06 - that commit was lost with the old workspace). Uninstall on
+    Epic: also FF7RCoopMod_xinput1_3_system.dll.
+
+d1.3 (2026-12-08, branch dual) - controller picking fixes found on the Epic test (also apply to Steam).
+  - d1.2 Epic test PASSED the start-up: GAME BUILD Epic, real XInput = the private copy, no failed hooks; P2 joined when the
+    F310 was plugged in, split screen worked. The author: "It popped up that 'player 3 left - AI takes over' on startup".
+  - input2/in2.cpp: Auto had picked "T500 RS Gear Shift" (044F:B660) as player 1's controller (a joystick-type device with
+    enough buttons / axes). NameSaysNotGamepad: shift / wheel / pedal / handbrake / throttle / rudder / flight / hotas /
+    racing / button box / yoke / sequential / ClubSport / Fanatec / MOZA in the name = never a gamepad (Xbox-family and
+    PlayStation pads excepted). New log line INPUT2 CAPS per device (DirectInput type, buttons, axes, HID usage).
+  - passes/05: a player who never had a controller since the game started leaves quietly (no "left - the AI takes over"
+    notice); plugging one in still joins them with the "joined" notice.
+
+d1.2 (2026-12-08, branch dual) - Epic: the game crashed at start-up (the Epic overlay looped XInput calls through the mod).
+  - The author: "Tried to open it in epic but it just crashes." Log: GAME BUILD Epic, every hook installed, then nothing.
+    Windows crash dumps (CrashDumps\ff7remake_.exe.9384 / .4440): ~3000 nested calls - this DLL's XInputGetState ->
+    System32 xinput1_3 (hooked) -> EOSOVH-Win64-Shipping.dll (Epic Online Services overlay) -> this DLL's XInputGetState ...
+    until the stack ran out; the crash logger then overflowed too (no log line).
+  - input/01: on the Epic exe (checked before the hooks: its controller vtable) the real XInput is a private copy of the
+    System32 file, FF7RCoopMod_xinput1_3_system.dll next to the game (copied once, again if the size differs) - the overlay
+    hooks the System32 module by name. Steam unchanged (System32). Log "XINPUT: the real XInput = ...".
+  - input/42: every export answers at once when entered again on the same thread (another hook passing the call back) -
+    a safety net, logged 3x ("XINPUT: ... called again from inside its own call").
+  - core/43: the crash logger skips stack overflows (no stack left for it).
+
+d1.1 (2026-12-08, branch dual, from f1.337) - ONE DLL FOR THE STEAM AND THE EPIC GAMES VERSION.
+  - The author (Epic installed at D:\Epic FFVII Remake): "the fork should be that it supports both versions".
+  - Research (project doc FF7R_Epic_Compatibility.md, tools in _ModDev\fork1\epic_tools): the Epic exe is the same build
+    (compiled a day apart, unencrypted). Every code address the mod uses is the same except the PS4 HID reader
+    (0x3F878C0 -> 0x3F84400); .rdata -0x4400 (20 tables, each checked: same function pointers); .data -0x9000 .. -0x9170
+    by region (31 globals, mapped through the game code that uses each).
+  - core/02: g_GameBuild + g_EpicAddr (52 Steam -> Epic pairs) + A(steamRva). The source keeps the Steam addresses;
+    every version-specific use goes through A() (named constants as macros NAME = A(NAME_S); KeyFName; the inline sites;
+    the vtable slot lists). input2/output.cpp: Start(.., epic) sets the Epic DirectInput table / global.
+  - core/41: the build is found from where the controller's Tick sits (Steam or Epic vtable) before anything else; log
+    "GAME BUILD: Steam / Epic version"; neither = co-op off as before (message now names both versions).
+  - Byte checks: all 74 expected-byte lists checked against both exes - only TARGETLOG's lea at 0x93F28D differs (Epic copy
+    added; its target = the mapped hate table). The leader-site stubs copy no game pointers.
+  - Toolchain check: f1.337 rebuilt here = SAME CODE as the shipped DLL. Unit tests not run (wine 9.0 crashes in this
+    workspace). Steam values unchanged - Steam needs a test pass too (addresses now looked up).
+
 f1.337 (2026-11-05, branch f1337) - pre-release blocker review fixes (no feature changes).
   - The author: review for release blockers only before posting (4 subagents: core/input/seats/settings, passes/menus/camera,
     pip_hud, enemies/marker; each finding checked again). Fixed:

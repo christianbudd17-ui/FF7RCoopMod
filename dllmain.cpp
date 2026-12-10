@@ -12,7 +12,7 @@
 // below, cut verbatim from v19.8 and included in their original order (one translation unit, as before - each
 // file may use anything defined in an earlier one). Module map: README_FORK1.txt.
 
-#define COOP_MOD_VERSION "1.0 beta (f1.337)"   // shown in the log and read by the settings app (release name + the fork1 build f1.x)
+#define COOP_MOD_VERSION "1.0 beta (d1.3 Steam + Epic)"   // shown in the log and read by the settings app (release name + the fork1 build f1.x)
 
 #include "core/00_includes_xinput_types.inc"   // 61 lines: includes, our own copy of the XInput structs
 #include "input/01_slots_real_xinput.inc"   // seat read declarations (PadGetSeat / PadGetMine), loading the real xinput1_3.dll, battery cache

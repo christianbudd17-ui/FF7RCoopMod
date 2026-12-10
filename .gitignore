@@ -1,0 +1,4 @@
+# build outputs (f1.85: no longer tracked - build.sh makes them)
+obj/
+__pycache__/
+out/

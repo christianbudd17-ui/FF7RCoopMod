@@ -1,6 +1,6 @@
 ﻿FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD
 =====================================================
-Version: 1.0 beta                   Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam (PC)
+Version: 1.0 beta                   Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
 Created by Christian Budd
 
 
@@ -14,7 +14,8 @@ Have fun!
 
 WHAT YOU NEED
 -------------
-- FINAL FANTASY VII REMAKE INTERGRADE, Steam version. (The Epic version is not supported yet.)
+- FINAL FANTASY VII REMAKE INTERGRADE on PC - the Steam or the Epic Games Store version. The mod finds out which one
+  it runs in by itself (the log says "GAME BUILD: Steam version" or "Epic version").
 - One controller per extra player. Almost any gamepad works: Xbox-type pads, PlayStation
   DualShock 4 / DualSense (USB or Bluetooth), and generic DirectInput pads. Steam Input is
   NOT needed - the mod reads every controller itself.
@@ -29,21 +30,27 @@ WHAT YOU NEED
 
 INSTALL
 -------
-1. Open the game's folder:
-     ...\steamapps\common\FINAL FANTASY VII REMAKE\End\Binaries\Win64
-   (the folder with ff7remake_.exe in it).
-2. Copy these files into it:
+1. Open the game's folder - the folder with ff7remake_.exe in it:
+     Steam: ...\steamapps\common\FINAL FANTASY VII REMAKE\End\Binaries\Win64
+            (in Steam: right-click the game > Manage > Browse local files, then End\Binaries\Win64)
+     Epic:  ...\FFVIIRemakeIntergrade\End\Binaries\Win64 (inside the folder you installed the game to)
+2. Open the "Copy into game folder" folder from this download, select everything in it and copy it into the
+   game's folder. That is:
      xinput1_3.dll                  - the mod
-     FF7RCoopMod_Settings.exe       - the settings app (optional)
-     FF7RCoopMod_Profiles (folder)  - the ready-made difficulty profiles for the settings app (optional)
+     FF7RCoopMod_Settings.exe       - the settings app (controllers, split screen, camera, difficulty)
+     FF7RCoopMod_Profiles (folder)  - the ready-made difficulty profiles the settings app uses
    Windows may warn about the settings app the first time ("Windows protected your PC" - it isn't signed): click
-   "More info" > "Run anyway". (FF7RCoopMod_Settings.pyw is the same app as a Python script, for anyone who prefers it.)
+   "More info" > "Run anyway".
+   The "Extras" folder is not needed to play: LICENSE.txt, CHECKSUMS.txt (each file's SHA-256, to check your download)
+   and FF7RCoopMod_Settings.pyw (the same settings app as a Python script, for anyone who prefers it).
 3. Start the game. The mod writes its settings file (FF7RCoopMod.ini) and a log
    (FF7RCoopMod_Coop.log) into the same folder the first time.
 
 
 The mod never changes the game's own files; it only runs while the game runs.
 UNINSTALL: delete xinput1_3.dll (and FF7RCoopMod.ini / FF7RCoopMod_Coop.log if you like).
+Epic version: the mod also keeps a copy of Windows' own xinput1_3.dll there, named FF7RCoopMod_xinput1_3_system.dll
+(the Epic overlay would otherwise loop the mod's controller calls) - delete it too when you uninstall.
 
 
 
@@ -329,6 +336,6 @@ Christian Budd - creator, design and testing
 
 LICENSE AND SOURCE CODE
 -----------------------
-The mod is released under the MIT License (LICENSE.txt). The full source code is a separate download:
+The mod is released under the MIT License (Extras\LICENSE.txt). The full source code is a separate download:
 FF7RCoopMod_1.0_beta_source.zip (build instructions in its README_SOURCE.txt).
 This mod is a fan project, not affiliated with or endorsed by Square Enix. No game files or assets are included.
