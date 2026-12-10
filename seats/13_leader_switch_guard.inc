@@ -157,7 +157,8 @@ static void Hook_SetLeader(void* mgr, void* newLeader, bool f1, bool f2)
 // Hook_CanSwitchTo makes the people-played characters fail the game's own check, so the routine itself picks the AI
 // teammate (camera, input and leader all on it) or finds nobody and switches nothing.
 // (g_InSwitchTo is defined at the top of this file since f1.245)
-static constexpr uintptr_t RVA_SWITCH_PC = 0x57E9720;   // (RE): the global both game callers pass as the switch routine's
+static constexpr uintptr_t RVA_SWITCH_PC_S = 0x57E9720;   // (RE): the global both game callers pass as the switch routine's
+#define RVA_SWITCH_PC A(RVA_SWITCH_PC_S)   // dual: A() = this address in the running build
                                                         // first argument (KO auto-switch 0x98660E: dl=1 r8b=1 r9b=0; D-pad 0x141D98E)
 typedef uint8_t (*SwitchTo_t)(void* pc, uint8_t dir, uint8_t f1, uint8_t f2);
 static SwitchTo_t Orig_SwitchTo = nullptr;
