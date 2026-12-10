@@ -1,6 +1,7 @@
 // the game functions hooked here (finding #45 - were bare numbers)
 static constexpr uintptr_t RVA_UNIT_CHANGE_STATE = 0x987270;   // a battle unit changes state (guard diagnostics)
-static constexpr uintptr_t RVA_PS4_HID_READ = 0x3F878C0;       // the game's own PlayStation 4 controller reader
+static constexpr uintptr_t RVA_PS4_HID_READ_S = 0x3F878C0;       // the game's own PlayStation 4 controller reader
+#define RVA_PS4_HID_READ A(RVA_PS4_HID_READ_S)   // dual: A() = this address in the running build
 static constexpr uintptr_t RVA_REQUEST_GUARD_EXEC = 0x17B6190; // RequestGuard's exec (AI guard copy)
 static constexpr uintptr_t RVA_KEY_E00 = 0x1394E00, RVA_KEY_F30 = 0x1394F30;   // two key-state readers (field attack)
 static constexpr uintptr_t RVA_LEADER_SLOT = 0x1420650;        // "the leader's party slot" (players 2 / 3's closed command bar)

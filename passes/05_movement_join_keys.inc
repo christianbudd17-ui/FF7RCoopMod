@@ -6,7 +6,7 @@ static constexpr uintptr_t RVA_KEY_SHORTCUTMENU = 0x5903C80;   // the shortcut p
 static constexpr uintptr_t RVA_KEY_SLOT[4] = {0x5903E30, 0x5903E48, 0x5903E60, 0x5903E78};   // Shortcut1-4_Second: a palette slot
 static constexpr uintptr_t RVA_KEY_TARGETLOCK = 0x5903C20;
 static constexpr uintptr_t RVA_KEY_COMMANDMENU = 0x5903B30, RVA_KEY_NEXTMEMBER = 0x5903C68, RVA_KEY_PREVMEMBER = 0x5903C50;
-static uint64_t KeyFName(uintptr_t rva) { return *(uint64_t*)(g_Base + rva); }
+static uint64_t KeyFName(uintptr_t rva) { return *(uint64_t*)(g_Base + A(rva)); }   // dual: the RVA_KEY_* (Steam) -> this build
 // (review #23 / #28): the current player's controller, read ONCE at the top of their frame (PlayerFrameInput) and
 // shared by PollPad2, PollP2Connection and P2SwitchTick - each of them read it again before (three reads of the
 // same state a frame). The battle command pass (menus/08c BcmBefore) still reads its own: it runs later in the frame.
@@ -57,6 +57,11 @@ static ULONGLONG g_NoticeAt = 0;
 static void HudNotice(const wchar_t* msg) { wcsncpy(g_Notice, msg, 159); g_Notice[159] = 0; g_NoticeAt = GetTickCount64(); }
 static const wchar_t* PadName(DWORD mask);   // core/26
 // these were function statics; now per player
+// d1.3 (Epic test 2026-12-08, no controllers plugged in: "player 3 left - AI takes over" popped up at the start): a player who
+// hasn't had a controller since the game started goes out quietly (JoinAtStart=Auto: in, then out after AUTO_LEAVE_AFTER_MS);
+// the notice is for a controller that was playing and went away. Plugging one in still joins them ("Player 2 joined").
+static bool g_EverConnected[4] = {};
+static bool g_SetCoopQuiet = false;
 static void SetCoop(bool on, const char* why)
 {
     if (g_Player->joined == on) return;
@@ -65,7 +70,7 @@ static void SetCoop(bool on, const char* why)
     CoopLog("PLAYER %d is now %s (%s)", g_Player->num, on ? "IN" : "OUT", why);
     wchar_t who[40]; PlayerLabel(g_Player->num, who, 40);
     wchar_t msg[96]; swprintf(msg, 96, on ? L"%ls joined" : L"%ls left - the AI takes over", who);
-    HudNotice(msg);
+    if (!g_SetCoopQuiet) HudNotice(msg);
 }
 static void PollP2Connection()
 {
@@ -76,6 +81,7 @@ static void PollP2Connection()
     // start, input/40b) - the v5.7 Auto scan of XInput slots is gone; read once this frame (ReadPadThisFrame)
     bool ok = g_Player->padFrameOk;
     int seat = g_Player->num == 3 ? 2 : 1;
+    if (ok && g_Player->num >= 0 && g_Player->num < 4) g_EverConnected[g_Player->num] = true;   // d1.3
     // no controller at all when the game starts counts as "lost" too
     if (g_Player->connFirstCheck) { g_Player->connFirstCheck = false; if (!ok) { g_Player->connLostAt = now; char t[180]; In2SeatText(seat, t, sizeof(t)); CoopLog("PAD: no player %d controller yet (%s)", g_Player->num, t); } }
     if (ok != g_Player->connected)
@@ -96,7 +102,10 @@ static void PollP2Connection()
     }
     if (!ok && g_Player->joined && g_Player->cfg->autoLeave && g_Player->connLostAt && now - g_Player->connLostAt > AUTO_LEAVE_AFTER_MS)
     {
-        SetCoop(false, "controller disconnected");
+        bool never = g_Player->num >= 0 && g_Player->num < 4 && !g_EverConnected[g_Player->num];   // d1.3: no notice then
+        g_SetCoopQuiet = never;
+        SetCoop(false, never ? "no controller since the game started - out until one connects (no notice)" : "controller disconnected");
+        g_SetCoopQuiet = false;
         g_Player->autoLeft = true;
     }
     if (ok && g_Player->autoLeft) { g_Player->autoLeft = false; SetCoop(true, "controller back"); }
