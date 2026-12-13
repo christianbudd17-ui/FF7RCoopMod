@@ -49,10 +49,12 @@ static int g_CtxAutoClose[4] = {};        // 1 = send a made Cancel (down) next,
 // nothing, player 1's next hit started the phase at once)
 static void* g_LeaderOverride = nullptr;
 static int g_LeaderOverrideAsked = 0;
+static void* PickupPerformerAsk(uintptr_t site);   // seats/27 (FieldPickup): the opening action's "who performs" ask answered with player 2's / 3's character
 static void* Hook_GetLeader(void* mgr, unsigned char flag)
 {
     void* r = Orig_GetLeader(mgr, flag);
     if (g_GateUntil) GateLogLeaderAsk(0, (uintptr_t)__builtin_return_address(0) - g_Base - 5, -1);   // f1.246 (log only)
+    if (void* cp = PickupPerformerAsk((uintptr_t)__builtin_return_address(0) - g_Base - 5)) return cp;   // seats/27 FieldPickup (two call sites only)
     if (g_LeaderOverride && GetCurrentThreadId() == g_GameThreadId) { ++g_LeaderOverrideAsked; return g_LeaderOverride; }
     if (g_InActionPass2 && g_ActionP2Char) return g_ActionP2Char;
     return r;

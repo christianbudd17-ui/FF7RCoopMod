@@ -168,10 +168,13 @@ static bool FieldAttackKey(uint64_t fname, bool* down, bool* was)
     *down = (g_Player->padNow & g_Player->cfg->bAttack) != 0; *was = (g_Player->fieldPrevButtons & g_Player->cfg->bAttack) != 0;
     return true;
 }
+static int SprintKeyAnswer(uint64_t fn, bool pressedEdge);   // seats/26 (d1.5): the player's own sprint button outside battle
 static uint64_t P2PassKey(void* key, bool pressedEdge)
 {
     bool down, was;
     if (FieldAttackKey(key ? *(uint64_t*)key : 0, &down, &was)) return pressedEdge ? (down && !was ? 1 : 0) : (down ? 1 : 0);
+    int sp = SprintKeyAnswer(key ? *(uint64_t*)key : 0, pressedEdge);
+    if (sp >= 0) return (uint64_t)sp;
     return 0;
 }
 // the game's "key held" check: inside player 2 / 3's movement pass it is answered from their controller (P2PassKey)
