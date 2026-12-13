@@ -85,6 +85,26 @@ static int IconStyleFor(int p)
 }
 // true when player 2 or 3 is on anything but Default (only then is anything switched or refreshed)
 static bool IconAnyOwn() { return IconChoiceOf(2) != 3 || IconChoiceOf(3) != 3; }
+// field pickup: players 2 / 3's FIELD RETICLE (seats/27, made the game's way) shows its "Interact"
+// text with a button tag - the author: "Interact showed the keyboard button instead of P2's button". Its text blocks are
+// that player's: inside their reticle widget (the same descendant check as the Command_C one), or built while it is made.
+static int g_FrMakingPn = 0;
+static int IconReticleOwner(unsigned char* s)
+{
+    if (g_FrMakingPn) return g_FrMakingPn;
+    for (int pn = 2; pn <= 3; ++pn)
+    {
+        if (g_Fr[pn].iIdx < 0) continue;
+        void* ic = ResolveWeak(g_Fr[pn].iIdx, g_Fr[pn].iSer); if (!ic) continue;
+        GSp a; ((GetCachedWidget_t)(g_Base + 0x28D95C0))(ic, &a);
+        if (!a.obj) { SpRelease(a); continue; }
+        GSp b; if (!SpPin(*(void**)(s + 0x08), *(unsigned char**)(s + 0x10), b)) { SpRelease(a); return 0; }
+        if (((IsDescOrSelf_t)(g_Base + 0x142F700))(&a, &b)) return pn;
+    }
+    return 0;
+}
+static void IconReticleSet(int pn) { g_FrMakingPn = pn; }
+static void IconReticleMade(int pn) { if (IconStyleFor(pn) >= 0) g_IconRefreshIn = 3; }   // rebuild once it is on screen
 // whose text block is this: 1 / 2 / 3 = inside that player's Command_C, else the player whose focus context is live (their
 // own command system's update builds its texts there), else 0
 static int IconOwner(unsigned char* s, int* viaFocus)
@@ -92,6 +112,7 @@ static int IconOwner(unsigned char* s, int* viaFocus)
     int o = FocusOwner(*(void**)(s + 0x08), *(unsigned char**)(s + 0x10));
     if (viaFocus) *viaFocus = o;
     if (o >= 1) return o;   // inside a Command_C: that player's (player 1's own menu stays player 1's)
+    if (int r = IconReticleOwner(s)) { if (viaFocus) *viaFocus = 10 + r; return r; }   // field pickup (seats/27): their field reticle
     if (g_FCtxOn && (g_FCtxLive == 2 || g_FCtxLive == 3)) return g_FCtxLive;
     return o < 0 ? 0 : o;
 }
