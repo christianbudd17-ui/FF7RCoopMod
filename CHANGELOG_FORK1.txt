@@ -1,5 +1,347 @@
 fork1 changelog (newest first). Base: v19.8 (stable, md5 7cd44b01cad22c95a9fbd877469fa9d2).
 
+d1.7 = "1.1 beta (d1.7 Steam + Epic)" (2026-12-13) - pickup 18 renamed for the release (the author: "We haven't publicly
+  released, so I'd say 1.1 beta is still correct"). Steam + Epic tested (field pickup, reticles, field follow fixes).
+
+pickup 18 (2026-12-13) - FIELD PICKUP ON EPIC (the author: "We don't release until it works on both"). The pickup code's
+  addresses are the same in both exes (checked: 0x142B500, 0x1429770, 0x113ED90, 0x11456D0, 0xFCBFC0, 0x13ACA90 differ only in
+  their data references; 0xE170A0 / 0xFF66C0 / 0xFB6770 and the 3 placing calls identical); the field manager global goes
+  through A() (0x57E99D0 -> Epic 0x57E0950). On start the code's first bytes are checked (else pickup stays off, logged).
+
+pickup 17 (2026-12-13) - clean-up after pickup 16 ("That seemed to fix it"; the ladder / jump spot still works - "he
+  still goes for it when let go - which is what we would want"). The take-back after the AI walked them back now: StopLogic,
+  the controller lets go of the pawn and takes it again (pickup 16 - the fix), the tree component's tick off (14), for 1 s
+  StopMovement (5) + the AI's own path arrays emptied (11 / 13). Removed: the research logging (FIELDWATCH, property dumps,
+  the ProcessEvent watch in core/06) and the Blueprint-tick hold (8).
+
+pickup 16 (2026-12-13) - pickup 15: "Still heads back" (and its blackboard clear froze the first take-back - removed). The
+  author: "a while back there was a way to 'unpossess' a character ... Would unpossessing them make them lose that info?".
+  When a player takes the character back after the AI had them again, the field AI controller lets go of the pawn and takes
+  it again at once (AController UnPossess / Possess), then the tree is stopped again (logged).
+
+pickup 15 (2026-12-13) - pickup 14: "Still the same as last time" (the tree really stopped - IsRunning 0 - and the paths
+  stayed empty, yet 0.4 -> 6.2 m/s every ~2 s with the stick at 0). The blackboard's Destination / WayPoint / Leader are
+  now cleared for 1 s after a player takes the character back (the tree sets them again when it restarts); FIELDWATCH shows
+  the Destination.
+
+pickup 14 (2026-12-13) - pickup 13: "it changed, but now the character just seems confused - but still fights the control
+  stick" (paths emptied, yet 15:03:20 speed 0.9 -> 5.7 m/s with the stick at 0). Suspect: the behaviour tree's "safe" stop
+  waits for its walk-to-the-leader task to finish. The tree component's tick is now off while a player steers
+  (SetComponentTickEnabled; on again before RestartLogic); logged whether the tree still runs after StopLogic (+ in FIELDWATCH),
+  and the addresses of the tree's own StopLogic / RestartLogic (for a forced stop if needed).
+
+pickup 13 (2026-12-13) - pickup 12's dump: while the AI runs them back its controller holds PathLocations (6) AND
+  PathLeapLocations (27 points; 0 / 0 when idle) - emptying PathLocations alone left the 27 and he ran on. Now
+  PathLocations, PathLeapLocations and SwapPathLocations are emptied for 1 s after a player takes the character back.
+
+pickup 12 (2026-12-13, log only added) - pickup 11 "Still heading back" (path emptied - 3 points - but 6 m/s with the stick at
+  0 on). FIELDWATCH now lists every property of the game's field AI controller classes with its value at the take-back and
+  1 s later (the first 6 take-backs).
+
+pickup 11 (2026-12-13) - pickup 10: no animation montage ("man just wants to be with his bro"). The run back is the field AI's
+  OWN path (Controller.PathLocations, followed by the controller's native movement layer - d1.4 / s10 research), which
+  stopping the behaviour tree leaves in place. Now emptied every frame for 1 s after a player takes the character back
+  (logged). Pickup 8 / 9 / 10's holds removed (Blueprint tick, controller tick, montage stop - none changed it).
+
+pickup 10 (2026-12-13) - pickup 9's log: with the controller's whole tick off he still ran 6 m/s with acceleration 0 (no
+  movement input - the animation carries him, root motion) until a door (the author: "Barrett got to a closed door and opened
+  it, and then he stopped heading back"). For 1 s after a player takes the character back, a playing animation montage is
+  stopped (Montage_Stop, logged); FIELDWATCH shows the montage.
+
+pickup 9 (2026-12-13) - pickup 8 "Did not fix it" (14:37:24: 6 m/s with the stick at 0 - holding the Blueprint tick didn't
+  matter, so the run is driven by native code). Now the whole controller's tick is switched off while a player steers
+  (AActor::SetActorTickEnabled; on again when the AI has them back). Log only: the controller's / character's object
+  properties (their components) once, FIELDWATCH adds the movement's acceleration.
+
+pickup 8 (2026-12-13) - pickup 7's FIELDWATCH (14:33:07 - 09): after the take-back Barret ran on at 5 - 6 m/s with the stick
+  at 0, the behaviour tree stopped and no AI walk (move status 0); the only game code running on his controller was its
+  Blueprint tick (ReceiveTick). While a player steers, their field AI controller's Blueprint tick is now held (core/06
+  skips it); it runs again the moment the game's AI has them back.
+
+pickup 7 (2026-12-13, log only added) - the author 14:25: "P2 is still fighting to get back to leader - once they start
+  heading back, they won't quit until they reach their destination" (pickup 5's StopMovement didn't end it). FIELDWATCH lines
+  for 3 s after a player takes the character back: every game function called on the character / its controller / what
+  they own, and 4x a second speed, move status, stick, controller.
+
+pickup 6 (2026-12-13) - the author 14:15: the delay becomes a check box "Allow AI pathfinding" ([General]
+  AllowAIPathfinding=1; off = they never follow the leader) + the delay 1 - 60 s; the tooltip is the author's text.
+  Reticle (pickup 5: "Reticle looks good - although the triangle stays blue"): the triangle takes the player's color too.
+
+pickup 5 (2026-12-13) - the author 13:57: (1) "Saw no changes in the reticles" - pickup 4's log: the field reticle has no
+  blue images (its parts are white; the blue is in the textures and its animations' colors). Now every part except the button
+  icon (Icon_Btn_*) takes the player's color, checked every frame. (2) "once the delay period ends and the AI takes back over,
+  then it fights even when a new input is entered" - stopping the AI's behaviour tree didn't end the walk it had asked for;
+  for 1 s after a player takes the character back, the controller's StopMovement ends it (seats/26). (3) "change the delay
+  expiration allowance. Any value up to 60 seconds, and never": [General] FieldFollowDelay 1 - 60, 0 = never (settings app,
+  default ini, profiles, README).
+
+pickup 4 (2026-12-13) - the author 13:50 (P3 over a Parsec virtual controller): "She ran back while I was actively
+  controlling her" - the log had her stick at 0 for 5 s (= FieldFollowDelay) each time. When the AI takes them back after
+  standing still, a FIELDCTRL line now says what their controller really sent meanwhile (raw stick max vs the dead zone,
+  reads with movement, failed reads) - below the dead zone / nothing arriving / reads failing.
+
+pickup 3 (2026-12-13) - pickup 2's dump: the field reticle's rings / effects are EndImage, whose color is not at +0x108 (read
+  0 0 0 0 - only the white EndImageSet icons keep it there). The color offset now comes from reflection per class
+  (ColorAndOpacity), so the blue parts can be found; their colors are logged once (PICKUP DUMP).
+
+pickup 2 (2026-12-13) - the author: "the reticles in the field all have the default colors on them" - the blue-parts tint
+  finds nothing to color. PICKUP DUMP lines (once): every image-like part of their reticle with its class and color.
+
+pickup 1 (2026-12-13) - FIELD PICKUP, the release version of chests research 1 - 25 (the author 13:14 "Okay it worked",
+  13:22 chest test passed). [General] FieldPickup=1 (default; settings app General tab > "Players 2 / 3 outside battle"):
+  outside battle player 2 / 3 walks up to an unopened treasure chest or a materia orb and presses Y / Triangle - their own
+  character does the game's opening action; the leader and camera never change, player 1 keeps moving. Their own field
+  reticle (the game's, in their window, their color, "Interact" with their own controller's button). Chests and orbs only.
+  New seats/27_field_pickup.inc; the log-only research module seats/13c is removed (with its hooks in core/06, passes/05,
+  marker/19 and its log lines). New gates: one pickup at a time (3 s); none while the game has the field controls (player
+  1 opening something / talking scene), paused, battle, cutscene, scripted shot. STEAM ONLY - on Epic it stays off (logged:
+  "not available on this game version yet"). Also kept from the research: the narrow-room camera fix (camera/38).
+
+chests research 25 (2026-12-13, EXPERIMENT) - research 24: "Reticles are showing correctly - BUT, only P2 could grab the
+  orb, not P3." The log had no CHESTPICK line for player 3 at all (her Y press never reached the check). CHESTBTN lines now
+  log every button change players 2 / 3's controllers give the chest check (outside battle).
+
+chests research 24 (2026-12-13, EXPERIMENT) - research 23: the "Interact" text shows, but "Interact showed the keyboard
+  button instead of P2's button". The reticle's text blocks now count as that player's for their own button icons
+  (input/40c: inside their reticle widget, or built while it is made), and texts with button icons are rebuilt once after
+  their reticle is made.
+
+chests research 23 (2026-12-13, EXPERIMENT) - research 22 "Worked well. Just need the text now." The game makes player
+  1's reticles with 0x1429770(manager, world, TARGET NAME, &position, state, type); EndMenuAPI's ShowFieldTargetIcon passes no
+  name, so no "Interact" text. Players 2 / 3's reticles are now made the game's way with their target's name.
+
+chests research 22 (2026-12-13, EXPERIMENT) - research 21 crashed the game ("Fatal error crash", 12:31): its inline hook
+  put a 14-byte jump into 10 stolen bytes. Now the 3 calls to the placing function are redirected instead (pip_hud/31b's
+  pattern) - the function itself is untouched.
+
+chests research 21 (2026-12-13, EXPERIMENT, CRASHED) - research 20: the close look is right now (triangle; no "Interact" text yet),
+  but "P1's camera still locates the reticle. It should only show on the screens of the character actually seeing it" and
+  "It should also not MOVE based on P1's camera movement". The game places every field reticle itself in 0x142B500 (player
+  1's camera projection) after our HUD-time placing - that call is now hooked: for players 2 / 3's reticles the world point
+  is swapped for their window's spot (EsMapWorld); outside their window the reticle is collapsed instead of destroyed (the
+  destroy + make again every frame came from that).
+
+chests research 20 (2026-12-13, EXPERIMENT) - research 19: the close state 4 = "not allowed" (the author: "it's giving
+  Barrett the 'not allowed' symbol instead of the interact"; "Cloud's icon for picking up the materia was the same as he sees
+  for doors"). Exe RE of the game's candidate states (0x101B7D0 callers): 1 selected (close look), 2 selected hold action,
+  3 in range not selected (far ring), 4 blocked. Now close = 1. With player 1 at the same orb our icon was destroyed and made
+  again every frame - now made 1 cm off the game's spot, and after such a loss made again at most once a second.
+
+chests research 19 (2026-12-13, EXPERIMENT) - research 18 (the author's screenshots 12:06): player 1's reticle = state 3 far
+  ("breathing" ring, no triangle), 4 close (triangle + "E Interact"), 1 (GAMEFRET); ours were state 2 (rotating ring +
+  triangle), slid around while player 1 turned his camera, and were green (whole-widget tint). Now: shown from 8 m in state 3,
+  state 4 within 2.5 m (their Y range) - ChangeFieldTargetIconState; placed at HUD time (DrawP2Marker, after the camera);
+  only the blue images take the player's color (as the battle reticle).
+
+chests research 18 (2026-12-13, EXPERIMENT) - research 17's reticle (the author's screenshots 11:58): Barret's was the SQUARE
+  look ("a different spinning animation ... no triangle ever shows up, nor does the button symbol or interact text"). Type 1 =
+  Square -> now 0 (Triangle). GAMEFRET (log): player 1's own field reticle state (GetFieldTargetIconState, remembered from its
+  Construct event) - ours copy it (state 1 - 3). Per-player button icon style: next.
+
+chests research 17 (2026-12-13, EXPERIMENT) - research 16 PASSED (the author: "Worked! Now just need the reticle"):
+  players 2 / 3 open chests / pick up orbs by themselves (their own target, Cloud anywhere). NEW: their field reticle - the game's
+  own (EndMenuAPI ShowFieldTargetIcon / SetFieldTargetIconPosition / HideFieldTargetIcon), one per player on the chest / orb
+  their Y would take, in their window with split screen (EsMapWorld), tinted with their color. Opened chests are skipped
+  (the game's own done check 0xFCBFC0) for the reticle and the press. FIELDRET lines.
+
+chests research 16 (2026-12-13, EXPERIMENT) - research 15 "doesn't work at all": CHESTPICK found "0 chest / orb" among 26
+  candidates - the target name in a candidate entry is at +0x24 (4-byte aligned; +0x20 is 0), not +0x20. Fixed.
+
+chests research 15 (2026-12-13, EXPERIMENT) - research 13 / 14 PASSED (the author: "That worked well"): the narrow room
+  kept the split screen (11:38:41 "player 1 moves 2.6 m/s ... a narrow room"); player 2's orb pickup with the action's field
+  exclusion (0x4) skipped - Cloud free. Entering the narrow room set no exclusion flags. NEW: players 2 / 3 pick THEIR OWN
+  target: the nearest chest / orb (name Treasure / tresure / Materia) in the game's candidate list (fam+0xBC50; +0x20 target
+  name, +0x3C position) within 2.5 m of their character -> DoFieldAction called directly with our own buffers (fam / player
+  1's target untouched). CHESTPICK lines. Cloud no longer needed nearby.
+
+chests research 14 (2026-12-13, EXPERIMENT) - research 13 + EXCLWATCH (log only): the field exclusion flags whenever they
+  change, with the game camera's fov - to find the flag a forced story walk sets (the author: "Perhaps there is a better way to
+  see those story walk moments?"), so the narrow-room rule can tell a story walk from a narrow room.
+
+chests research 13 (2026-12-13, EXPERIMENT) - research 12 (the author: "All the same"): the orb by player 2 no longer handed
+  Cloud to his field AI (0xFF66E0 answered Barret), but the game took the field controls for the whole pickup (the action's
+  field exclusion, set from the action runner 0xFB6786 -> 0x113ED90). NEW: for 5 s after player 2's / 3's press, that one
+  exclusion set is skipped (inline hook on 0x113ED90; EXCL lines). Narrow room: the BossRoom is walk-only (max 3.5 - 3.7 m/s) -
+  now moving over 1.5 m/s for 1 s counts (a forced story walk at walking pace keeps the windows too - told the author).
+
+chests research 12 (2026-12-13, EXPERIMENT) - research 11: the narrow-room rule never fired - the speed was measured frame to
+  frame with a ~16 ms clock (read far too low); now over >= 150 ms windows, + a log line with the speed while narrowed.
+  Orb by player 2 (11:23:27) worked, but Cloud was unpossessed / his field AI held him for 2.7 s (player 1 frozen) - after
+  GetLeader at 0xFF66E0 (0xFF66D0, the leader's field action component reset). That ask now answers their character too (once,
+  same window). CHESTPOSS lines: the leader unpossessed / possessed during a watch.
+
+chests research 11 (2026-12-13, EXPERIMENT) - research 10 PASSED for the orb (the author: "P2 was able to pick up the orb").
+  NEW camera/38 fix (separate from chests - can go to the release branch on its own): the TNNL4 BossRoom's normal camera walks
+  at 52 - 56 deg, so the 1.1 beta's "narrowed = cinematic shot" rule hid the split screen in it (the author: "Split screen
+  still turned off ... Yes fix the split screen problem please"). Now player 1 running (over 4 m/s for 0.3 s) while the camera
+  is narrowed = a narrow room: no cinematic, held until the camera widens again / a scene / battle starts. Forced story walks
+  (slow) and shots (player 1 not running) keep hiding the windows. Log: "CINEMATIC: player 1 runs ... a narrow room".
+
+chests research 10 (2026-12-13, EXPERIMENT) - research 9 (11:06 - 11:10): the orb couldn't be picked up by player 2 / 3:
+  (1) its target name is 'obt050_tresure0060' (the game spells it "tresure") - not on the "Treasure" / "Materia" list;
+  (2) it lies in a room whose normal camera is narrow (BossRoom, fov 52 - 56) - the mod counted it as a cinematic shot
+  (g_InCutscene) and CHESTTRY returned before even logging. Now "tresure" is allowed, and g_InCutscene is no gate (paused /
+  talking scene still are, logged). Also seen: doors DO call DoFieldAction ('Door_..._PressVolume' / '_PullVolume') - the
+  name allow-list matters.
+
+chests research 9 (2026-12-13, EXPERIMENT) - research 8 WORKED (11:02:45, the author: "That worked"): player 3's Y ->
+  CHESTPERF answered Aerith at 0xE170C3 -> Aerith's own field AI opened the chest; Cloud was never unpossessed, no camera shot,
+  field control took her back normally. NEW CANDLIST (log only): the field action manager's candidate list (fam+0xBC50) with
+  names / positions / distances to the leader and players 2 / 3 - for their own target pick.
+
+chests research 8 (2026-12-13, EXPERIMENT) - research 7: EVTBEGIN never fired for a chest (0x1121540 = bigger events). Exe
+  RE: the chest press queues the action graph "acgCmn_OpenTreasure"; its node (0xE16E60) takes the performer from the action
+  data or, when none, from GetLeader at 0xE170C3. After player 2's / 3's Y (research 6), that one call site answers their
+  character for 4 s / once (CHESTPERF lines); every other GetLeader stays player 1's.
+
+chests research 7 (2026-12-13) - the author chose way B ("Especially in the field we can't have the camera jumping"): redirect
+  only the chest's opening event to player 2's / 3's character, no leader change. Research 6 result: player 3's Y ran the
+  game's chest step, Cloud opened it. NEW EVTBEGIN (inline hook on 0x1121540 "event begins", log only): the event's bytes /
+  names and each bound entry with its object (is it the leader?). Research 6's Y experiment kept.
+
+chests research 6 (2026-12-13, EXPERIMENT - changes the game) - research 5: the chest press = DoFieldAction(target
+  'obt100_Treasure0070'); the ladder never called it. Player 2 / 3 pressing Y / Triangle outside battle while player 1's field
+  target is a chest / orb (name holds Treasure / Materia) runs the game's press step 0x101BDC0(fam) with GetLeader answering
+  their character during the call (CHESTTRY lines). FAMWATCH ignores the second timer (+0xBD5C).
+
+chests research 5 (2026-12-13) - exe RE: the field action manager (fam = *(0x57E99D0)+0x158; target at +0xBD00, press ->
+  0x101BDC0 -> 0x11456D0 "do the field action", which asks GetLeader who performs it). NEW FAMWATCH (fam's target fields on
+  change) + FAMDO (an inline hook on 0x11456D0 - log only, calls the original unchanged; Steam only). Class walk fixed (it
+  compared against the leader's Blueprint class's class - 29 classes only).
+
+chests research 4 (2026-12-13) - research 3 caught a chest (10:16:02): the same flow as the orb (FieldAction -> the leader's
+  field AI takes him, plays the opening, gives him back); the chest is FA0123_00_TreasureboxSlum_Standard_C (a plain
+  EndSkeletalMeshActor - no field-action members), the reticle FieldTarget_01_C < EndFieldTargetIcon (native, no members).
+  Exe strings: EndBehaviorTreasureExtraAction / EndBehaviorPickupExtraAction, EndEnvQueryTest_TreasureFilter,
+  TreasureBoxPickUpDistance ..., EndMenuAPI Show / Hide / SetFieldTargetIconPosition. NEW: the field AI controller dumped
+  (+0.1 s / +0.6 s) when it takes a character during a watch, with the components / behaviours / targets it points at; at the
+  start, the classes above by name (one walk over the class objects).
+
+chests research 3 (2026-12-13) - research 2 caught a materia pickup (09:48:39): FieldAction pressed, the prompt = a
+  FieldTarget_01_C widget, the game hands Cloud to his field AI for the pickup, the orb (FA0145_00_FieldMateriaMagic_Standard_C)
+  is destroyed, the player controller gets him back 0.4 s later. "materia" also matched the lighting MaterialParameter objects
+  -> now "fieldmateria" + "fieldtarget" + "fieldaction". NEW CHESTDUMP lines: the class family (members, offsets, values) of
+  every strong-word object (first of its class), the objects its properties point at, the leader's field / action / target
+  members, EndFieldAPI's functions. Read only.
+
+chests research 2 (2026-12-13) - "materia" added to the STRONG words: the author also wants players 2 / 3 to pick up
+  materia orbs in the field (the only other pick-up of this kind). Build 1 was never tested.
+
+chests research 1 (2026-12-13, branch chests1 on merged-d1.5pre 0a475d6) - LOG ONLY: players 2 / 3 opening chests.
+  - The author: players 2 / 3 open treasure chests (chests ONLY - doors / ladders / levers / NPCs stay player 1's).
+  - NEW seats/13c_chest_research_log.inc (CHESTKEY / CHESTLOG / CHESTPOS lines): outside battle, script events with a chest /
+    interaction word; a 12 s watch when a chest-word event runs or the game takes the field controls - the rare events of
+    the 8 s before + during, the keys player 1 pressed, the "who leads?" code spots, party positions. Nothing changes in game.
+  - Hooks touched (log calls only): core/06 ProcessEvent, passes/05 KeyPressed, passes/07 GetLeader; core/27 ChestTick.
+  - On the end-of-project removal checklist (with GATELOG).
+
+d1.6 (2026-12-13, 1.1 beta) - field control set up again when the character's controller changes.
+  - Epic test 08:12 - 08:17 (the author: "It all worked - except Tifa started racing again after the cutscene and ensuing
+    battle"): GAME BUILD Epic, AUDIO LISTENERS ready, FIELDCTRL ready on Barret, AI off / walk-back / speed limit fine. After the
+    battle (08:16:29) the setup for Tifa ran while she was still possessed by her battle AI (PC0002_00_Tifa_Standard_AI_C) ->
+    "jump / climb check missing ... NOT used", and nothing set it up again once the field AI had her back: the AI kept
+    driving her (catch-up run, no speed limit).
+  - seats/26: the controller is remembered (weak ref); when the character's controller changes, set up again.
+
+1.1 beta (d1.5, 2026-12-12) - release name. The author: "I think it should be v1.1 - a rather major change in how the mod
+  operates with regard to the field"; "Still beta". COOP_MOD_VERSION "1.1 beta (d1.5 Steam + Epic)" (the GitHub workflow names the
+  zip FF7RCoopMod_1.1_beta.zip), app "1.1 beta (app d1.5)", tools/exe/version_info.txt 1.1.0.5, README "Version: 1.1 beta" +
+  "WHAT'S NEW IN 1.1 BETA", README_SOURCE heading. Same code as d1.5 candidate 1 (tested on Steam 2026-12-12: field control,
+  walk-back, sprint, battle warp, doors / stairs / area change; not yet: P3, a cutscene while steering, Epic).
+
+d1.5 candidate 1 (2026-12-12, branch merged-d1.5pre) - players 2 / 3 outside battle: their own control at player 1's speeds.
+  - s26 PASSED (17:41 - 17:42; the author: "It seemed to work well now"): field AI off while steering + the root-motion speed
+    limit - run 5 - 6 m/s, sprint 7.6 - 8.6 (player 1: 6.0 / 8.4), no turning toward the leader, the AI back on after 5 s.
+  - The author's decisions: walk-back delay "Keep 5 s, adjustable"; field control "Always on"; old workarounds cleaned up in
+    the same build.
+  - NEW seats/26_field_control.inc (FieldControlTick, core/27): the field AI's behaviour tree off (StopLogic) while a person
+    steers outside battle; back on (RestartLogic) after FieldFollowDelay s standing still, for a jump / climb spot, battle,
+    cutscene, story shot, another character, leaving; the AI is never switched off unless the jump / climb check works.
+    Speed: AnimRootMotionTranslationScale -> MaxRunSpeed x stick (min 0.3), x1.4 sprinting (hold RB / RT or the L3 toggle
+    - the toggle now counts too), 0.8 s let-go tail. Sprint keys answered from their pad (SprintKeyAnswer, passes/05).
+  - REMOVED: seats/26b (d1.4 hold), 26c / 26d (s1 - s24 research: SPEEDLOG, SPEEDKEY, AIWATCH, the RequestDirectMove /
+    CalcVelocity inline hooks, order block, HOLDTURN / HOLDFRAME, Ctrl+F11 / Ctrl+F12 test keys), 26e (s25 / s26 test);
+    core/06 AiWatchPE, core/27 g_InP1Tick, passes/05 SpeedKeyAsk.
+  - Settings: [General] FieldFollowHold no longer read (always on); FieldFollowDelay 1 - 20, default 5. Settings app d1.5:
+    General tab "Players 2 / 3 outside battle" box (the Experimental box is gone). Default ini, profiles regenerated, README
+    "MOVING OUTSIDE BATTLE" section, README_FORK1 module map.
+
+s26 (2026-12-12, branch merged-d1.5pre) - field AI off (s25) + the root-motion speed cut (s16 / s17) on again.
+  - s25 test (17:36 - 17:37): the author - "That solved the movement issues. However, she does move at hyperspeed again."
+    Log: StopLogic works (EndAIBehaviorTreeComponent, running 1 -> 0 -> 1); she moves with the stick and doesn't turn; partial
+    stick walk 0.9 - 1.9 m/s, but full stick FAST 10 - 15 m/s, sprint 21 m/s (speed cut off) = the same fast run animation -
+    not the behaviour tree's choice.
+  - g_RdmCut default true again (Ctrl+F11 no longer switches it; Ctrl+F12 does). The FIELDAI OFF line logs the controller's
+    +0xECC value (1500 = the catch-up speed in s7) and whether the cut is on.
+
+s25 (2026-12-12, branch merged-d1.5pre, the audio chat) - TEST: field AI decisions off while a person steers (Ctrl+F11).
+  - s24 FAILED (17:27 - 17:28; the author: "She gets stuck in run animations, still turns, etc."). Log: with "no animation
+    turn" (RootMotionMode IgnoreRootMotion) every hold turned 0 deg; with "turn speed 0" alone she still turned 91 / 173 -
+    so the turn IS the animation's root-motion rotation, but switching root motion off breaks her animations.
+  - The author: "Is this still the best way to control the characters knowing what we know?" - every s1 - s24 problem is the
+    field AI doing its companion job; battles already switch the AI off for people-played characters (passes/15). New
+    seats/26e: while a person steers outside battle, the field AI's behaviour tree is stopped (BrainComponent StopLogic);
+    started again (RestartLogic) after FieldFollowDelay s with the stick let go (it walks them back), for a jump / climb
+    spot, battle, cutscene, story shot, another character, leaving, or Ctrl+F11 off. While on: the speed cut (g_RdmCut),
+    the FieldFollowHold hold and the s24 levers are off. Ctrl+F11 = s25 on / off (off = the old way, speed cut on).
+    FIELDAI log lines.
+
+s24 (2026-12-12, branch merged-d1.5pre, the audio chat) - HOLDFRAME: what turns her toward the leader while held + 2 levers.
+  - s23 FAILED (17:11 - 17:13; the author: "she turned back a LOT"; "I can stop, wait 1 second, then start moving again and
+    the first step is towards Cloud"). Log: holds >= ~1 s turned 90 - 179 deg toward the leader DURING the hold with every
+    method (LookAtDisable / ClearFocus + ControlRotation), on the spot (~0 m, SPEED walk 2 - 2.8 m/s with stick 0); the AI's
+    first orders after a hold already follow the stick (RESTART 0 - 4 deg off) - she was already facing Cloud.
+  - seats/26d: HOLDFRAME log (first 3 s of each hold: yaw per frame, leader direction, AI ControlRotation, IsPlayingRootMotion,
+    montage, RootMotionMode, CMC orient / desired-rotation bits + RotationRate, pawn bUseControllerRotationYaw).
+  - Ctrl+F11 now cycles s24 levers while held (default 3 = both): 1 = turn speed 0 (CMC RotationRate 0, orient / desired
+    rotation off, pawn controller yaw off), 2 = no animation turn (anim instance RootMotionMode = IgnoreRootMotion). Put back
+    at the hold end. The s21 / s23 levers and RESTART are no longer applied.
+
+merge (2026-12-12, branch merged-d1.5pre = speed-research 224e20f [s23] + audio-a1 d1.3a2) - the author: "I'm going to have
+  the other chat merge the Audio stuff with this build." The audio diff (GitHub main 8dc67e9 -> audio-a1, same files as dual)
+  applied with a 3-way merge; conflicts were only both-added lines (FieldFollowHold / SoundAroundPlayers next to each other
+  in settings/03, 03a, the app's GENERAL list) - kept both. Version "... s23 + sprint + d1.3a2 audio". Rebuilt from source.
+
+d1.3a2 (2026-12-12, branch audio-a1) - Sound around players 2 / 3, as a setting (on by default).
+  - d1.3a1 PASSED (16:46 - 16:53): the author - footsteps far away, "I hear Tifa's attack sounds, also breaking boxes are now
+    able to be heard from distance", battle "all sounds clear", near Cloud normal, left / right "Seemed okay". Log: 3 listeners
+    on both threads after F6, listener 1 followed P2 up to 39 m from listener 0.
+  - The author: "We can have it as an option, but on by default." [General] SoundAroundPlayers=1 (0 = the game's own; F6
+    applies it). Replaces the research key [Audio] ExtraListeners (no longer read).
+  - camera/38c: the every-10-s AUDIO LISTENERS lines removed; kept: the start-up line, on / off, the counts when they change.
+  - Settings app: General tab, new "Sound" box ("Hear sounds around players 2 and 3, not just around player 1" + tooltip).
+    Default ini (settings/03a) + the four profiles (tools/make_presets.py) + README_RELEASE_DRAFT SETTINGS line.
+
+d1.3a1 (2026-12-12, renamed from "audio a1" - the author: an "a" on every audio-chat build, branch audio-a1 from GitHub main = d1.3) - RESEARCH: sound listeners for players 2 / 3.
+  - The author: "Right now the audio is based on where the leader is positioned, but if p2 is far away their sound is muted."
+  - RE: Unreal's own audio device (SQEXSEAD adds its device / source classes) keeps a listener list and judges loudness from
+    the closest listener; the game only ever sets listener 0 (FAudioDevice::SetListener 0x2D9F7C0, caller 0x2F6641F).
+  - camera/38c_audio_listeners.inc: AUDIO LISTENERS log (counts on both threads, positions, players 2 / 3's distance to the
+    nearest listener) every 10 s + on change. [Audio] ExtraListeners=1 (default 0 = no change): listener 1 at player 2's
+    character, 2 at player 3's, facing like player 1's camera; copies of listener 0 when not in / switched off / cutscene.
+    Code bytes checked before calling (Steam addresses; on a mismatch nothing is called).
+  - (Merged into the speed-research branch on 2026-12-12 - see the merge entry above.)
+
+d1.4 (2026-12-11, branch fieldhold from dual) - EXPERIMENTAL: players 2 / 3 stay put outside battle after letting go of the stick.
+  - A player (after 1.0 beta, via the author): outside battle the game's AI walks a person-played character straight back
+    to the leader as soon as they let go of the stick. The author: a delay, off by default, "an 'experimental' thing",
+    "up to 20 seconds of inactivity".
+  - Research (branch follow-research, log-only builds r1 / r2, test build r3 - claude/FF7R_Field_Follow_Research.md): the
+    character stays possessed by its field AI controller (PC000x_Field_Base_AI_C < EndFieldAIController), which moves it
+    with its own path (not the engine's MoveTo); companions follow through jump / climb spots with a "field action"
+    (blackboard FieldActionGoalLocation, IsPlayingFieldAction). r3 test (the author): cancelling the movement every frame
+    held it "very smooth and natural"; clearing the blackboard Leader did not hold it; putting it back each frame jittered.
+  - seats/26b_field_hold.inc: with [General] FieldFollowHold=1, for FieldFollowDelay seconds (1 - 20, default 5) after a
+    person lets go of their stick (a real let-go - not the first frames after a load / cutscene / battle) - outside battle /
+    cutscenes / story shots, not for 1 s after any of their buttons, not
+    while a jump / climb spot is on (15 s after a new action spot, 2 s after IsPlayingFieldAction) - the character's
+    CharacterMovement StopMovementImmediately + the pawn's ConsumeMovementInputVector every frame. No field AI blackboard
+    / field-action keys = never held. FIELDHOLD log lines (setup per character, hold start / end). Only characters a
+    person is playing (the movement pass's own check: joined, not the leader).
+  - Default ini + settings app (app d1.4): General tab, closed "Experimental" box - "Players 2 / 3 stay put when they stop
+    moving (outside battle)" + "Seconds before they follow the leader again", the author's tooltip and warning (soft lock /
+    crash possible). README: STAYING PUT OUTSIDE BATTLE (EXPERIMENTAL).
+
 zip layout (2026-12-10, branch dual) - the player zip: README.txt on top, "Copy into game folder" (xinput1_3.dll,
   FF7RCoopMod_Settings.exe, FF7RCoopMod_Profiles) and "Extras" (LICENSE.txt, CHECKSUMS.txt, FF7RCoopMod_Settings.pyw).
   - The author (before the install video): "Should we put the three files in a folder inside the zip?" - yes. README install

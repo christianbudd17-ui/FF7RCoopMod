@@ -1,6 +1,6 @@
 ﻿FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD
 =====================================================
-Version: 1.0 beta                   Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
+Version: 1.1 beta                   Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
 Created by Christian Budd
 
 
@@ -10,6 +10,15 @@ Welcome to the Final Fantasy VII Remake Co-op mod!
 
 
 Have fun!
+
+
+WHAT'S NEW IN 1.1 BETA
+----------------------
+- Players 2 and 3 now steer their own character outside battle, at the same speeds as player 1 (no more sudden
+  racing around, no more turning back toward the leader). Sprint with RB / RT held or L3. When they stop, the character
+  waits where it was left for a few seconds before the game's AI walks it back (see MOVING OUTSIDE BATTLE).
+- Sounds around players 2 and 3 (footsteps, attacks, voices) can now be heard even when they are far from player 1
+  (settings app > General > Sound).
 
 
 WHAT YOU NEED
@@ -268,11 +277,34 @@ NOTE: If not using the settings app, then editing can be done in the FF7RCoopMod
 
 - Profiles: save all your settings under a name and load them again (your controller choices
   are never part of a profile). Ready-made profiles: the four difficulty levels.
+- General tab, "Sound": "Hear sounds around players 2 and 3" (on by default) - footsteps, attacks,
+  voices and anything else near players 2 / 3 can be heard, however far they are from player 1.
 - Split screen tab: window cameras, picture quality (and "Dynamic quality": the windows get
   plainer by themselves when the frame rate drops below a target), panel / menu sizes.
 - Troubleshooting tab: an on-screen clock and frame-rate counter, split-screen windows for AI-played
   characters (testing), and "Allow Thirds on a normal monitor" (three narrow columns on a 16:9 screen).
 - Split screen tab, "Experimental" box: "Multiple monitors / ultrawide" (see MULTIPLE MONITORS AND ULTRAWIDE below).
+- General tab, "Players 2 / 3 outside battle": how long they stay where they stop (see MOVING OUTSIDE BATTLE below).
+
+
+
+
+MOVING OUTSIDE BATTLE
+---------------------
+Outside battle, players 2 and 3 steer their own character at the same speeds as player 1: walk / run with the stick,
+sprint by holding RB or RT (or press L3 to toggle it). The game's companion AI is switched off while they move it.
+When they let go of the stick, the character stays where it was left for a few seconds (settings app > General >
+"Players 2 / 3 outside battle", 1 - 60, default 5; untick "Allow AI pathfinding" and it never walks them back - be advised, that could lead to softlocks), then the game's AI walks it back to the leader. Moving again resets
+the wait. Jump / climb spots (where the others follow the leader through), cutscenes and battles work as normal.
+(FF7RCoopMod.ini: [General] FieldFollowDelay=5, AllowAIPathfinding=1)
+
+CHESTS AND MATERIA
+------------------
+Outside battle, players 2 and 3 can open treasure chests and pick up materia orbs themselves: walk up to one and press
+Y / Triangle. Their own reticle shows on it in their window (in their color, with their own controller's button), and their
+own character does the opening - the leader and the camera don't change and player 1 can keep moving. Loot goes to the
+shared inventory. Doors, ladders, levers, people and story spots stay player 1's.
+(Settings app > General > "Players 2 / 3 outside battle"; FF7RCoopMod.ini: [General] FieldPickup=1)
 
 
 

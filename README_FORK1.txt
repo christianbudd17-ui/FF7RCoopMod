@@ -49,6 +49,8 @@ pip_hud = split-screen windows, HUD copy, enemy names | settings = FF7RCoopMod.i
   seats\24_hotswap_pause_switch.inc              188  seats + hot swap (TradeLead), pause check, KO hand-off, D-pad switch
   passes\25_player_frame.inc                     166  per-player frame input, movement pass, AI guard copy, rumble
   core\26_help_tips_reload.inc                   228  controls overlay, tips, settings reload
+  seats\26_field_control.inc                   250  outside battle: the field AI off while players 2 / 3 steer, player 1's speeds + sprint, FieldFollowDelay
+  seats\27_field_pickup.inc                    333  players 2 / 3 open chests / pick up materia + their own field reticle (FieldPickup, Steam)
   core\27_main_tick.inc                           86  Hook_Tick - the per-frame driver
   core\28_inline_hook_weak_refs.inc               75  MakeInlineHook, weak object references
   camera\29_coop_camera.inc                      212  shared co-op camera framing, wall check

@@ -12,7 +12,7 @@
 // below, cut verbatim from v19.8 and included in their original order (one translation unit, as before - each
 // file may use anything defined in an earlier one). Module map: README_FORK1.txt.
 
-#define COOP_MOD_VERSION "1.0 beta (d1.3 Steam + Epic)"   // shown in the log and read by the settings app (release name + the fork1 build f1.x)
+#define COOP_MOD_VERSION "1.1 beta (d1.7 Steam + Epic)"   // shown in the log and read by the settings app (release name + the fork1 build f1.x)
 
 #include "core/00_includes_xinput_types.inc"   // 61 lines: includes, our own copy of the XInput structs
 #include "input/01_slots_real_xinput.inc"   // seat read declarations (PadGetSeat / PadGetMine), loading the real xinput1_3.dll, battery cache
@@ -31,6 +31,7 @@
 #include "passes/12_command_passes.inc"   // 208 lines: BcmAfter2 / BcmAfter (extra players' command passes), menu slowdown, Hook_BcmUpdate
 #include "seats/13_leader_switch_guard.inc"   // 203 lines: SetPartyLeader / SwitchToCharacter redirects, RequestGuard, field keys, UnitState
 #include "seats/13b_gate_research_log.inc"   // f1.246 (log only): GATELOG - what runs after the game's script asks for a person's character as the leader
+#include "seats/27_field_pickup.inc"   // players 2 / 3 open chests / pick up materia themselves, with their own field reticle ([General] FieldPickup)
 #include "input/14_playstation_hid.inc"   // 98 lines: the game's own DS4 / DualSense HID reader hook
 #include "passes/15_battle_hooks_ai_off.inc"   // 120 lines: InstallBattleAndSwitchHooks, AI decisions off for human-played characters
 #include "enemies/16_targeting_state.inc"   // 58 lines: P2 TARGETING RE notes + state
@@ -52,6 +53,7 @@
 #include "seats/24b_quiet_lead.inc"   // f1.248 QUIETLEAD: a battle script that needs player 2's / 3's character as the leader gets it for a moment - nobody changes characters
 #include "passes/25_player_frame.inc"   // 166 lines: per-player frame input, movement pass, AI guard copy, rumble
 #include "core/26_help_tips_reload.inc"   // 228 lines: controls overlay, tips, settings reload
+#include "seats/26_field_control.inc"   // d1.5: players 2 / 3 outside battle - the field AI off while they steer, player 1's speeds + sprint, [General] FieldFollowDelay before the AI walks them back
 #include "core/27a_talk_diag.inc"   // TEMPORARY: TALKDIAG - which game state marks a talking scene
 #include "core/27_main_tick.inc"   // 86 lines: Hook_Tick - the per-frame driver
 #include "core/28_inline_hook_weak_refs.inc"   // 75 lines: MakeInlineHook, weak object references
@@ -79,6 +81,7 @@
 #include "pip_hud/37_pip_draw.inc"   // 125 lines: PipDraw / PipDrawUnderHud
 #include "camera/38_camera_hook.inc"   // 339 lines: UpdateCamera hook: listener, menu camera hold, split aim, framing
 #include "camera/38b_grabcam_log.inc"   // f1.241 (log only): GRABCAM - the game's grab / battle camera shots, PlayBattleCameraSequence
+#include "camera/38c_audio_listeners.inc"   // d1.3a2: [General] SoundAroundPlayers - sound listeners at players 2 / 3 (on by default)
 #include "input/39_dinput_hide.inc"   // 203 lines: DirectInput: GetDeviceState/Data patch - every controller neutral for the game
 #include "input/40b_input2_glue.inc"   // glue to the new input modules in input2/ (separate .cpp files): In2SeatRead = every controller read, seats
 #include "input/40c_button_icons.inc"   // players 2/3 see their own controller's button icons (text rebuild switches the fonts' icon style per player)

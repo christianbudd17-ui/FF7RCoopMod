@@ -1,4 +1,4 @@
-FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD - SOURCE CODE (1.0 beta)
+FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD - SOURCE CODE (1.1 beta)
 ==============================================================================
 Created by Christian Budd. MIT License - see LICENSE.txt. A fan project, not affiliated with or endorsed by Square
 Enix; no game files or assets are included. The code works on the running game (memory addresses, hooks) - the Steam
