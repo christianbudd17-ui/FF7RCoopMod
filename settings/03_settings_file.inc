@@ -135,6 +135,9 @@ struct CoopConfig   // the shared settings (one set, g_Cfg); each player's own s
     float pipBright = 0.f;       // [PictureInPicture] WindowBrightness - EV added to the windows' exposure (0 = the game's)
     wchar_t hcSkip[256] = L"EnemyStatus; BattleTarget; BattleText_Number; BattleText_ParryEffect";
     bool  aiGuardCopy = true;    // [General] AIGuardCopy: AI teammates guard when player 1 guards
+    bool fieldPickup = true;      // [General] FieldPickup: players 2 / 3 open chests / pick up materia themselves (seats/27)
+    float fieldFollowDelay = 5.f; // d1.5 [General] FieldFollowDelay: outside battle, seconds a person-played character stays where they leave it before the game's AI walks it back (1 - 60; 0 = never, pickup 5) - seats/26
+    bool  soundAroundPlayers = true;   // [General] SoundAroundPlayers: sounds near players 2 / 3 can be heard (camera/38c, d1.3a2)
     float pipDetail = 1.f, pipViewDist = 0.f;   // f1.330: Ultra by default (the author: "Make ultra the default")
     int   pipSource = 2, pipFormat = 2;   // SCS_FinalColorLDR, RTF_RGBA8
     // (the author: "a dynamic mode to the graphics settings for P2 and P3 ... if the frame rate dropped below a certain
@@ -569,6 +572,21 @@ static void ReadLeadAndMarkers(CoopConfig& c)
     c.showStatus  = IniInt(L"General", L"ShowStatusCircles", 1) != 0;
     c.showOffscreen = IniInt(L"General", L"ShowOffscreenArrow", 1) != 0;
     c.aiGuardCopy = IniInt(L"General", L"AIGuardCopy", 1) != 0;
+    {   // d1.5 (the author: keep 5 s, adjustable; field control always on): FieldFollowDelay = seconds, 1 - 20 (default 5; the
+        // author: "up to 20 seconds of inactivity. That is a long time for someone to stand around"). FieldFollowHold (d1.4) is
+        // no longer read - players 2 / 3 always steer their own character outside battle (seats/26).
+        float d = 5.f;
+        // pickup 5 (the author 13:57: "Any value up to 60 seconds, and never"): 1 - 60, 0 = never
+        if (!IniFloat(L"General", L"FieldFollowDelay", &d, 0.f, 60.f)) d = 5.f;   // (blank / out of range: logged by IniFloat, 5 s)
+        if (d > 0.f && d < 1.f) d = 1.f;
+        // pickup 6 (the author 14:15): the settings app's "Allow AI pathfinding" check box - off = never (the delay is kept)
+        if (IniInt(L"General", L"AllowAIPathfinding", 1) == 0) d = 0.f;
+        c.fieldFollowDelay = d;
+        if (d > 0.f) CoopLog("SETTINGS: outside battle, players 2 / 3 stay where they stop for %.1f s before the game's AI walks them back (FieldFollowDelay)", d);
+        else CoopLog("SETTINGS: outside battle, players 2 / 3 stay where they stop - the game's AI never walks them back while they are playing (FieldFollowDelay=0)");
+    }
+    c.soundAroundPlayers = IniInt(L"General", L"SoundAroundPlayers", 1) != 0;
+    c.fieldPickup = IniInt(L"General", L"FieldPickup", 1) != 0;   // (seats/27 logs on / off / not on this game version)
     // always on - every controller reaches the game through the mod (XInput slot 0); off would let the game read
     // players 2/3's DirectInput / PlayStation controllers as player 1's (approved 2026-10-19)
     CoopLog("SETTINGS: DirectInput / PlayStation controllers neutral for the game's own readers (always since f1.22)");
