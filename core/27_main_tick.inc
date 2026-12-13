@@ -3,6 +3,8 @@ static void DynQualityTick();   // (pip_hud/30b)
 static void MonitorTick();     // (pip_hud/30c)
 static void MonitorSwitchTick();   // (pip_hud/31b, f1.290)
 static void PerspRegionsTick();   // (pip_hud/36h, f1.307)
+static void FieldControlTick(void* ch);   // (seats/26, d1.5)
+static void AudioListenersTick(void* pc, void* const* human, float dt);   // (camera/38c, d1.3a2)
 static void In2Tick();   // the new input modules (input/40b_input2_glue.inc): seats
 // each player's color from [PlayerN] Color (g_P2Cfg / g_P3Cfg)
 // (the author: "P2 and P3 should be disallowed from selecting the same reticle color"): if both end up with the same
@@ -102,6 +104,7 @@ static void Hook_Tick(void* pcv, float dt)
     PollSwapKey();
     QuietLeadTick();      // f1.248: a quiet lead hand-off - hand back / end (seats/24b)
     GatePosTick();        // f1.249 (log only): GATEPOS (seats/13b)
+    FieldPickupTick();    // players 2 / 3 open chests / pick up materia (seats/27)
     StoryShotTick();      // f1.253 (camera/38b)
     Ko2WatchTick();       // f1.253 (log only): KO2 (seats/24b)
     PollReloadKey();
@@ -136,9 +139,12 @@ static void Hook_Tick(void* pcv, float dt)
     if (human[0]) ty[0] = g_Player->charType;
     if (g_P3Enabled) { WithP3 w; human[1] = PlayerMovePass(pcv, dt); if (human[1]) ty[1] = g_Player->charType; }
     g_P3HumanChar = human[1]; g_P3Human = human[1] != nullptr;
+    FieldControlTick(human[0]);                    // d1.5: outside battle - the field AI off while they steer, player 1's speeds (seats/26)
+    if (g_P3Enabled) { WithP3 w; FieldControlTick(human[1]); }
     SetHumanMasks(ty, 2);              // player rules for human-played characters
     AIGuardCopyTick(ty, 2);
     EnemyBalanceTick(human, 2);
+    AudioListenersTick(pcv, human, dt);   // d1.3a2: SoundAroundPlayers (camera/38c)
     StickAskLog();   // f1.223 (pip_hud/30): STICK lines
 }
 
