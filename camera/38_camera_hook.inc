@@ -340,6 +340,47 @@ static void Hook_UpdateCamera_Impl(void* pcmv, float dt)
         float gf = *(float*)(pcm + 0x418);
         bool field = ours && (!InBattleNow() || emptyBattle) && !g_InCutscene && !g_TalkScene && gf > 10.f && gf < 170.f;   // (f1.279: + a battle with no enemy left)
         cine = g_Cfg.camTalkScenes && field && gf < normalFov - 4.f;
+        {   // (the author 2026-12-13, TNNL4 BossRoom: "I went in a room and it turned off my split screen. It came back when I
+            // left the room, and turned off again when I entered again" - "Yes fix the split screen problem please"): that room's
+            // NORMAL camera walks at 52 - 56 deg. Story shots / forced story walks are narrow too, but there player 1 can't run
+            // (a forced walk is slow; in a shot the character stands or is moved by the game). So: player 1 RUNNING (over 4 m/s
+            // for 0.3 s) while the camera is narrowed = a narrow room, normal play - not a shot. Held while it stays narrowed;
+            // ends when the camera widens again (>= 56 deg), a talking scene / cutscene / battle starts, or the view changes.
+            static bool narrowRoom = false; static float lp[3]; static bool lpOk = false; static ULONGLONG lpT = 0, fastSince = 0;
+            static int nrl = 0;
+            float pp[3]; ULONGLONG nowR = GetTickCount64();
+            bool have = p1 && ActorLoc(p1, pp);
+            // (research 11 measured nothing: GetTickCount64 moves in ~16 ms steps while this runs 60 - 180 times a second, so a
+            // frame-to-frame speed read far too low) - the speed is measured over >= 150 ms windows now
+            static float spdLast = -1.f;
+            float spd = -1.f;
+            if (!have) { lpOk = false; spdLast = -1.f; }
+            else if (!lpOk || nowR - lpT > 1000) { memcpy(lp, pp, sizeof(lp)); lpOk = true; lpT = nowR; spdLast = -1.f; }
+            else if (nowR - lpT >= 150)
+            {
+                float dx = pp[0] - lp[0], dy = pp[1] - lp[1];
+                spdLast = sqrtf(dx * dx + dy * dy) / 100.f / ((nowR - lpT) / 1000.f);
+                memcpy(lp, pp, sizeof(lp)); lpT = nowR;
+            }
+            spd = spdLast;
+            {   // log the speed while narrowed (max every 2 s) - shows the numbers if this still doesn't catch it
+                static ULONGLONG sl = 0; static int sn = 0;
+                if (cine && !narrowRoom && spd >= 0.f && nowR - sl >= 2000 && sn < 40) { sl = nowR; ++sn; CoopLog("CINEMATIC: narrowed (%.0f deg) - player 1 at %.1f m/s (over 1.5 for 1 s = a narrow room)", gf, spd); }
+            }
+            if (!cine) { if (narrowRoom && nrl < 60) { ++nrl; CoopLog("CINEMATIC: narrow room over (camera %.0f deg%s) - normal rules again", gf, field ? "" : ", scene / battle / other view"); } narrowRoom = false; fastSince = 0; }
+            else if (!narrowRoom)
+            {
+                // research 13: the BossRoom is walk-only (3.5 - 3.7 m/s at most, 11:28:31 / :45) - so "moving" (over 1.5 m/s for
+                // 1 s) counts, not running. Downside (told the author): a forced story walk at a walking pace keeps the windows too.
+                if (spd > 1.5f) { if (!fastSince) fastSince = nowR; } else if (spd >= 0.f) fastSince = 0;
+                if (fastSince && nowR - fastSince >= 1000)
+                {
+                    narrowRoom = true;
+                    if (nrl < 60) { ++nrl; CoopLog("CINEMATIC: player 1 moves (%.1f m/s) with the camera at %.0f deg - a narrow room, not a shot - co-op camera / split screen stay", spd, gf); }
+                }
+            }
+            if (narrowRoom) cine = false;
+        }
         static bool lastCine = false;
         if (cine != lastCine)
         {
