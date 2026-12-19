@@ -1,5 +1,17 @@
 fork1 changelog (newest first). Base: v19.8 (stable, md5 7cd44b01cad22c95a9fbd877469fa9d2).
 
+d1.10 (2026-12-19) - the window spans only the monitors players use. The author: "There is never a reason to render 4
+  monitors, since the game only supports 3 players at maximum". Was (f1.290 - d1.9): the game window covered EVERY monitor
+  (an unused 4th was rendered, then covered black).
+  - pip_hud/30c MonitorSpanUsed: the box around player 1's + players 2 / 3's monitors (their picks / Auto, whether they're in
+    or not - the window doesn't resize when someone joins), at most 3; 31b MonRefresh uses it for g_MonSpanR ("MONITORS: the
+    game window will span ... = the N monitor(s) the players use (of M connected)"). A monitor INSIDE that box (between used
+    ones) is still drawn and covered black - the window is one rectangle.
+  - 31b MonCoverWanted: a monitor the window doesn't reach is never blacked out (stays the desktop).
+  - Settings app d1.10: such a monitor shows "not used" in the Monitors box (inside the box: "black").
+  - Unit tests 12 - 13 (4 in a row; ultrawide + two 1080p + one above, Auto / picked) ALL OK. Same-height 2 - 3 monitor setups:
+    unchanged (all monitors are used there).
+
 d1.9 (2026-12-17) - MULTIPLE MONITORS, MORE ROBUST (experimental; branch monitors1 on linux1). The author: keep the one
   spanning window ("Can each player be on any different monitor?" - yes), "detect their monitors through windows and then
   they can set up which player gets which monitor"; prompted by a user whose ultrawide + two regular monitors didn't display right.
