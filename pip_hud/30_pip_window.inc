@@ -207,6 +207,15 @@ static float SplitP1Axis()
     return SplitSide() == 1 ? -off : off;
 }
 
+// d1.9: the middle of player 1's part as screen y in NDC (-1 top .. 1 bottom) - the lens's up-down offset. Only the monitors
+// layout can put player 1's part off the middle up or down (monitors of different heights / not lined up / stacked); 0
+// everywhere else (the top / bottom split tilts the camera instead).
+static float SplitP1AxisY()
+{
+    if (g_MonLayoutOn && g_MonRegF[0][3] > 0.05f) return (g_MonRegF[0][1] + g_MonRegF[0][3] * 0.5f) * 2.f - 1.f;
+    return 0.f;
+}
+
 static void PipResolve()
 {
     g_Pip.state = -1;

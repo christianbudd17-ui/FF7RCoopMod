@@ -106,11 +106,16 @@ static void MonRefresh()
     int mid = mainI;
     if (g_MonN >= 3) { for (int i = 0; i < g_MonN; ++i) if (i != left && i != right) { mid = i; break; } }
     int p1 = g_Cfg.monP1 == 1 ? left : g_Cfg.monP1 == 3 ? right : g_Cfg.monP1 == 2 ? mid : mainI;
+    {   // d1.9: a monitor picked by its Windows name in the settings app (not connected now = the choice above)
+        int byName = MonitorByName(g_MonM, g_MonN, g_Cfg.monDev[0]);
+        if (byName >= 0) p1 = byName;
+        else if (g_Cfg.monDev[0][0]) { static int nl = 0; if (nl < 3) { ++nl; CoopLog("MONITORS: player 1's monitor %ls is not connected - the Windows main monitor instead", g_Cfg.monDev[0]); } }
+    }
     if (p1 != g_MonP1)
     {
         static int pl = 0;
         if (pl < 10) { ++pl; CoopLog("MONITORS: player 1's monitor = #%d %d,%d %dx%d (%s)", p1 + 1, g_MonM[p1].x, g_MonM[p1].y, g_MonM[p1].w, g_MonM[p1].h,
-            g_Cfg.monP1 == 1 ? "Left" : g_Cfg.monP1 == 2 ? "Middle" : g_Cfg.monP1 == 3 ? "Right" : "the Windows main monitor"); }
+            g_Cfg.monDev[0][0] && !_wcsicmp(g_Cfg.monDev[0], g_MonM[p1].dev) ? "picked in the settings" : g_Cfg.monP1 == 1 ? "Left" : g_Cfg.monP1 == 2 ? "Middle" : g_Cfg.monP1 == 3 ? "Right" : "the Windows main monitor"); }
     }
     g_MonP1 = p1;
     g_MonP1R = {g_MonM[p1].x, g_MonM[p1].y, g_MonM[p1].x + g_MonM[p1].w, g_MonM[p1].y + g_MonM[p1].h};
@@ -144,7 +149,11 @@ static void MonLayoutUpdate(HWND h)
             used = nw + 1;
         }
     }
-    else used = MonitorRegions(mm, g_MonN, tl.x, tl.y, cr.right, cr.bottom, 1.f, 1.f, g_Cfg.monShare, g_P2WinOn, g_P3WinOn, reg);
+    else
+    {   // d1.9: players 2 / 3 on the monitors picked in the settings app (Auto / not connected = the next free one)
+        int asg[3] = {g_MonP1, MonitorByName(g_MonM, g_MonN, g_Cfg.monDev[1]), MonitorByName(g_MonM, g_MonN, g_Cfg.monDev[2])};
+        used = MonitorRegions(mm, g_MonN, tl.x, tl.y, cr.right, cr.bottom, 1.f, 1.f, g_Cfg.monShare, g_P2WinOn, g_P3WinOn, reg, asg);
+    }
     bool on = used >= 2;
     for (int p = 0; p < 3; ++p) for (int k = 0; k < 4; ++k) g_MonRegF[p][k] = reg[p][k];
     if (on != g_MonLayoutOn || on)

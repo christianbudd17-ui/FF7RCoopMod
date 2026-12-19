@@ -12,56 +12,76 @@
 //  - "MONITORS: game settings ..." once: the game's UGameUserSettings (GetGameUserSettings) - its resolution / window mode
 //    getters read (read-only), and whether the setters a spanning window would need exist.
 // =================================================================================
-struct MonRect { int x, y, w, h; bool primary; };
+struct MonRect { int x, y, w, h; bool primary; wchar_t dev[32]; };   // dev = Windows' device name ("\\.\DISPLAY2"), d1.9
 
 // The player regions for the monitors layout, in canvas pixels. m = the monitors (desktop pixels), client = the game's
-// drawing area on the desktop, cw / ch = the canvas size (the game may render at another size - scaled). share2: with two
-// monitors and both players 2 and 3 in - 0 = side by side (player 2 left, player 3 right), 1 = player 2 top, player 3
-// bottom. out[p] = {x, y, w, h} for player p + 1 (w = 0: no region - that player isn't in / no monitor for them).
+// drawing area on the desktop, cw / ch = the canvas size (the game may render at another size - scaled). share2: two players
+// on one monitor (players 2 and 3) - 0 = side by side (player 2 left, player 3 right), 1 = player 2 top, player 3 bottom.
+// out[p] = {x, y, w, h} for player p + 1 (w = 0: no region - that player isn't in / no monitor for them).
+// d1.9 (the author 2026-12-17: monitors detected through Windows, "they can set up which player gets which monitor"; a user's
+// ultrawide + two 1080p monitors didn't display right): asg[p] = the index in m of the monitor the player picked (-1 = Auto).
+//  - player 1: their pick, else the Windows main monitor, else the first one covered.
+//  - players 2 / 3: their pick (not player 1's monitor); Auto = the next free monitor left to right (then top to bottom);
+//    no free monitor left = share the other one's monitor; two monitors = both on the second as before.
+//  - two players on one monitor share it (share2); a player who isn't in leaves their monitor empty (black cover).
+// Every region is that monitor's own rectangle - any size, position or shape (an ultrawide next to 1080p monitors, monitors
+// stacked or not lined up at the top); the parts of the drawing area no monitor shows are simply not seen.
 // Returns the number of monitors used (< 2 = no monitors layout possible).
 static int MonitorRegions(const MonRect* m, int n, int clX, int clY, int clW, int clH, float cw, float ch, int share2,
-                          bool p2On, bool p3On, float out[3][4])
+                          bool p2On, bool p3On, float out[3][4], const int* asg = nullptr)
 {
     for (int p = 0; p < 3; ++p) for (int k = 0; k < 4; ++k) out[p][k] = 0.f;
     if (clW <= 0 || clH <= 0 || cw <= 0.f || ch <= 0.f) return 0;
     int idx[8], k = 0;
-    for (int i = 0; i < n && k < 8; ++i)
+    bool cov[8] = {};
+    for (int i = 0; i < n && i < 8; ++i)
     {   // only monitors the game's drawing area covers (at least half of the monitor)
         int x0 = m[i].x > clX ? m[i].x : clX, x1 = (m[i].x + m[i].w) < (clX + clW) ? (m[i].x + m[i].w) : (clX + clW);
         int y0 = m[i].y > clY ? m[i].y : clY, y1 = (m[i].y + m[i].h) < (clY + clH) ? (m[i].y + m[i].h) : (clY + clH);
-        if (x1 > x0 && y1 > y0 && (long long)(x1 - x0) * (y1 - y0) * 2 >= (long long)m[i].w * m[i].h) idx[k++] = i;
+        if (x1 > x0 && y1 > y0 && (long long)(x1 - x0) * (y1 - y0) * 2 >= (long long)m[i].w * m[i].h) { idx[k++] = i; cov[i] = true; }
     }
     if (k < 2) return k;
-    int first = 0;   // player 1: the Windows main monitor (else the leftmost)
-    for (int i = 0; i < k; ++i) if (m[idx[i]].primary) { first = i; break; }
-    int order[8], no = 0; order[no++] = idx[first];
-    int rest[8], nr = 0; for (int i = 0; i < k; ++i) if (i != first) rest[nr++] = idx[i];
+    auto Ok = [&](int a) { return a >= 0 && a < n && a < 8 && cov[a]; };
+    int p1m = -1;   // player 1: their pick, else the Windows main monitor, else the first covered
+    if (asg && Ok(asg[0])) p1m = asg[0];
+    if (p1m < 0) for (int i = 0; i < k; ++i) if (m[idx[i]].primary) { p1m = idx[i]; break; }
+    if (p1m < 0) p1m = idx[0];
+    int rest[8], nr = 0; for (int i = 0; i < k; ++i) if (idx[i] != p1m) rest[nr++] = idx[i];
     for (int a = 0; a < nr; ++a) for (int b = a + 1; b < nr; ++b)   // the others left to right (then top to bottom)
         if (m[rest[b]].x < m[rest[a]].x || (m[rest[b]].x == m[rest[a]].x && m[rest[b]].y < m[rest[a]].y)) { int t = rest[a]; rest[a] = rest[b]; rest[b] = t; }
-    for (int i = 0; i < nr; ++i) order[no++] = rest[i];
+    int pm[3] = {p1m, -1, -1};
+    for (int p = 1; p < 3; ++p) if (asg && Ok(asg[p]) && asg[p] != p1m) pm[p] = asg[p];   // their own picks
+    for (int p = 1; p < 3; ++p)
+    {
+        if (pm[p] >= 0) continue;
+        for (int i = 0; i < nr; ++i) if (rest[i] != pm[1] && rest[i] != pm[2]) { pm[p] = rest[i]; break; }   // Auto: the next free one
+        if (pm[p] < 0) pm[p] = pm[3 - p] >= 0 ? pm[3 - p] : rest[0];   // none free: share
+    }
     float sx = cw / (float)clW, sy = ch / (float)clH;
     auto R = [&](int mi, float r[4]) {   // monitor mi -> canvas pixels, clipped to the drawing area
         int x0 = m[mi].x > clX ? m[mi].x : clX, x1 = (m[mi].x + m[mi].w) < (clX + clW) ? (m[mi].x + m[mi].w) : (clX + clW);
         int y0 = m[mi].y > clY ? m[mi].y : clY, y1 = (m[mi].y + m[mi].h) < (clY + clH) ? (m[mi].y + m[mi].h) : (clY + clH);
         r[0] = (x0 - clX) * sx; r[1] = (y0 - clY) * sy; r[2] = (x1 - x0) * sx; r[3] = (y1 - y0) * sy;
     };
-    R(order[0], out[0]);
-    if (no >= 3)
-    {   // three monitors: one each (a player who isn't in leaves their monitor to player 1's wider view)
-        if (p2On) R(order[1], out[1]);
-        if (p3On) R(order[2], out[2]);
-        return no;
-    }
-    float r[4]; R(order[1], r);   // two monitors: players 2 and 3 share the second
-    if (p2On && p3On)
-    {
+    R(pm[0], out[0]);
+    if (p2On) R(pm[1], out[1]);
+    if (p3On) R(pm[2], out[2]);
+    if (p2On && p3On && pm[1] == pm[2])
+    {   // two players on one monitor: they share it
+        float r[4]; R(pm[1], r);
         for (int q = 1; q < 3; ++q) for (int j = 0; j < 4; ++j) out[q][j] = r[j];
         if (share2 == 1) { out[1][3] = out[2][3] = r[3] * 0.5f; out[2][1] = r[1] + r[3] * 0.5f; }
         else { out[1][2] = out[2][2] = r[2] * 0.5f; out[2][0] = r[0] + r[2] * 0.5f; }
     }
-    else if (p2On) for (int j = 0; j < 4; ++j) out[1][j] = r[j];
-    else if (p3On) for (int j = 0; j < 4; ++j) out[2][j] = r[j];
-    return no;
+    return k;
+}
+// d1.9: a monitor named in the settings ("\\.\DISPLAY2", the name Windows gives it - the settings app shows them) -> its
+// index in m, -1 = not connected now / not set (Auto)
+static int MonitorByName(const MonRect* m, int n, const wchar_t* dev)
+{
+    if (!dev || !dev[0]) return -1;
+    for (int i = 0; i < n; ++i) if (!_wcsicmp(m[i].dev, dev)) return i;
+    return -1;
 }
 
 #ifndef COOP_UNIT_TEST
@@ -70,9 +90,10 @@ static BOOL CALLBACK MonEnumCb(HMONITOR hm, HDC, LPRECT, LPARAM lp)
 {
     MonEnumBuf* v = (MonEnumBuf*)lp;
     if (v->n >= 8) return FALSE;
-    MONITORINFO mi{}; mi.cbSize = sizeof(mi);
-    if (!GetMonitorInfoW(hm, &mi)) return TRUE;
+    MONITORINFOEXW mi{}; mi.cbSize = sizeof(mi);
+    if (!GetMonitorInfoW(hm, (MONITORINFO*)&mi)) return TRUE;
     MonRect& r = v->out[v->n++];
+    wcsncpy(r.dev, mi.szDevice, 31); r.dev[31] = 0;
     r.x = mi.rcMonitor.left; r.y = mi.rcMonitor.top; r.w = mi.rcMonitor.right - mi.rcMonitor.left; r.h = mi.rcMonitor.bottom - mi.rcMonitor.top;
     r.primary = (mi.dwFlags & MONITORINFOF_PRIMARY) != 0;
     return TRUE;
@@ -227,19 +248,64 @@ static void MonitorSpanPov(unsigned char* pcm)
         float* fv = (float*)(pcm + 0x418);
         if (*fv > 5.f && *fv < 150.f)
         {
-            float k = g_GameClientAspect / (16.f / 9.f), nf = 2.f * atanf(tanf(*fv * 0.5f * DEG_TO_RAD) * k) * RAD_TO_DEG;
+            // d1.9 (monitors of different heights - an ultrawide next to 1080p monitors, or monitors not lined up at the top): the
+            // window is as tall as all of them together, so the normal up-down view goes on player 1's MONITOR, not the whole
+            // window: tan(new / 2) = tan(fov / 2) x (window width / player 1's height) / (16:9). Player 1's monitor as tall as the
+            // window = exactly f1.287's sum.
+            float hf = (g_MonRegF[0][3] > 0.05f && g_MonRegF[0][3] <= 1.f) ? g_MonRegF[0][3] : 1.f;
+            float k = (g_GameClientAspect / hf) / (16.f / 9.f), nf = 2.f * atanf(tanf(*fv * 0.5f * DEG_TO_RAD) * k) * RAD_TO_DEG;
             static int fl = 0; if (fl < 10 && fabsf(nf - lastFov) > 3.f) { ++fl; lastFov = nf; CoopLog("SPAN TEST: camera FOV %.1f -> %.1f deg (x%.2f wider picture)", *fv, nf, k); }
             *fv = nf;
         }
     }
 }
 // main tick, every 5 s: log the monitors / the game window when they change (step 1: research only)
+// d1.9 (the author: "What if the user is on linux and we can't auto detect?"): FF7RCoopMod_Monitors.txt next to the ini - the
+// monitors as the game sees them (under Proton / Wine too), for the settings app where Windows' monitor functions are missing
+// (Linux). Written when the list changes. One line per monitor: name | x | y | width | height | Windows main | Hz | monitor name
+// (real pixels from the display settings; the names = what [PictureInPicture] MonitorPlayerN takes).
+static void MonitorWriteList(const MonRect* m, int n)
+{
+    char sig[400]; int o = snprintf(sig, sizeof(sig), "%d", n);
+    for (int i = 0; i < n && o < (int)sizeof(sig) - 60; ++i) o += snprintf(sig + o, sizeof(sig) - o, "|%ls,%d,%d,%d,%d,%d", m[i].dev, m[i].x, m[i].y, m[i].w, m[i].h, (int)m[i].primary);
+    static char last[400] = "";
+    if (!strcmp(sig, last) || !g_IniPath[0]) return;
+    strcpy(last, sig);
+    wchar_t p[MAX_PATH]; wcscpy(p, g_IniPath); wchar_t* sl = wcsrchr(p, L'\\'); if (sl) sl[1] = 0; else p[0] = 0;
+    wcscat(p, L"FF7RCoopMod_Monitors.txt");
+    FILE* f = nullptr;
+    if (_wfopen_s(&f, p, L"w") != 0 || !f) return;
+    fprintf(f, "# Monitors as the game sees them (written by the mod when they change - for the settings app). One line per monitor:\n");
+    fprintf(f, "# name | x | y | width | height | Windows main | Hz | monitor name\n");
+    for (int i = 0; i < n; ++i)
+    {
+        int x = m[i].x, y = m[i].y, w = m[i].w, h = m[i].h, hz = 0;
+        DEVMODEW dm{}; dm.dmSize = sizeof(dm);
+        if (EnumDisplaySettingsW(m[i].dev, ENUM_CURRENT_SETTINGS, &dm))
+        {
+            if (dm.dmFields & DM_POSITION) { x = dm.dmPosition.x; y = dm.dmPosition.y; }
+            if (dm.dmPelsWidth > 0 && dm.dmPelsHeight > 0) { w = (int)dm.dmPelsWidth; h = (int)dm.dmPelsHeight; }
+            hz = (int)dm.dmDisplayFrequency;
+        }
+        char name[128] = "";
+        DISPLAY_DEVICEW dd{}; dd.cb = sizeof(dd);
+        if (EnumDisplayDevicesW(m[i].dev, 0, &dd, 0))
+        {
+            WideCharToMultiByte(CP_UTF8, 0, dd.DeviceString, -1, name, sizeof(name), nullptr, nullptr);
+            for (char* c = name; *c; ++c) if (*c == '|' || *c == '\r' || *c == '\n') *c = ' ';
+        }
+        fprintf(f, "%ls | %d | %d | %d | %d | %s | %d | %s\n", m[i].dev, x, y, w, h, m[i].primary ? "yes" : "no", hz, name);
+    }
+    fclose(f);
+}
+
 static void MonitorTick()
 {
     static ULONGLONG at = 0; ULONGLONG now = GetTickCount64();
     if (at && now - at < 5000) return;
     at = now;
     MonRect m[8]; int n = MonitorsNow(m);
+    MonitorWriteList(m, n);   // d1.9
     RECT wr{}, cr{}; POINT tl{0, 0}; LONG_PTR style = 0;
     HWND h = g_GameHwnd;
     if (h) { GetWindowRect(h, &wr); GetClientRect(h, &cr); ClientToScreen(h, &tl); style = GetWindowLongPtrW(h, GWL_STYLE); }
@@ -251,7 +317,7 @@ static void MonitorTick()
     strcpy(last, sig); ++logs;
     char line[600]; int lo = snprintf(line, sizeof(line), "MONITORS: %d monitor(s):", n);
     for (int i = 0; i < n && lo < (int)sizeof(line) - 60; ++i)
-        lo += snprintf(line + lo, sizeof(line) - lo, " #%d %d,%d %dx%d%s;", i + 1, m[i].x, m[i].y, m[i].w, m[i].h, m[i].primary ? " (Windows main)" : "");
+        lo += snprintf(line + lo, sizeof(line) - lo, " #%d %ls %d,%d %dx%d%s;", i + 1, m[i].dev, m[i].x, m[i].y, m[i].w, m[i].h, m[i].primary ? " (Windows main)" : "");
     CoopLog("%s", line);
     if (h)
     {
