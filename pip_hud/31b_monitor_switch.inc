@@ -48,6 +48,10 @@ static bool MonCoverWanted(int i)
 {
     if (MonOneScreen() && g_MonMode != 1 && g_MonPend != 1) return false;   // f1.311: one wide screen - nothing to black out (menus on one monitor still do)
     if (i == g_MonP1) return false;
+    {   // d1.9: a monitor no player uses and the game window doesn't reach (a 4th monitor) is left alone - never blacked out
+        const MonRect& u = g_MonM[i];
+        if (u.x >= g_MonSpanR.right || u.x + u.w <= g_MonSpanR.left || u.y >= g_MonSpanR.bottom || u.y + u.h <= g_MonSpanR.top) return false;
+    }
     if (g_MonMode != 2) return true;
     RECT cr{}; POINT tl{0, 0}; if (!g_GameHwnd) return false;
     GetClientRect(g_GameHwnd, &cr); ClientToScreen(g_GameHwnd, &tl);
@@ -119,14 +123,17 @@ static void MonRefresh()
     }
     g_MonP1 = p1;
     g_MonP1R = {g_MonM[p1].x, g_MonM[p1].y, g_MonM[p1].x + g_MonM[p1].w, g_MonM[p1].y + g_MonM[p1].h};
-    g_MonSpanR = g_MonP1R;
-    for (int i = 0; i < g_MonN; ++i)
+    // d1.9: the window spans only the monitors the players get (max 3) - not every monitor (4+ monitors)
+    int asg[3] = {p1, MonitorByName(g_MonM, g_MonN, g_Cfg.monDev[1]), MonitorByName(g_MonM, g_MonN, g_Cfg.monDev[2])};
+    int sp[4]; int usedN = MonitorSpanUsed(g_MonM, g_MonN, asg, g_Cfg.monShare, sp);
+    RECT nr = {sp[0], sp[1], sp[2], sp[3]};
+    if (nr.left != g_MonSpanR.left || nr.top != g_MonSpanR.top || nr.right != g_MonSpanR.right || nr.bottom != g_MonSpanR.bottom)
     {
-        if (g_MonM[i].x < g_MonSpanR.left) g_MonSpanR.left = g_MonM[i].x;
-        if (g_MonM[i].y < g_MonSpanR.top) g_MonSpanR.top = g_MonM[i].y;
-        if (g_MonM[i].x + g_MonM[i].w > g_MonSpanR.right) g_MonSpanR.right = g_MonM[i].x + g_MonM[i].w;
-        if (g_MonM[i].y + g_MonM[i].h > g_MonSpanR.bottom) g_MonSpanR.bottom = g_MonM[i].y + g_MonM[i].h;
+        static int sl = 0;
+        if (sl < 10) { ++sl; CoopLog("MONITORS: the game window will span %ld,%ld %ldx%ld = the %d monitor(s) the players use (of %d connected)",
+            nr.left, nr.top, nr.right - nr.left, nr.bottom - nr.top, usedN, g_MonN); }
     }
+    g_MonSpanR = nr;
 }
 // the layout fractions for PipRect / SplitSide / the lens (pip_hud/30) - from MonitorRegions with player 1's monitor marked
 static void MonLayoutUpdate(HWND h)

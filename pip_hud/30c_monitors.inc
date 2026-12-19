@@ -75,6 +75,41 @@ static int MonitorRegions(const MonRect* m, int n, int clX, int clY, int clW, in
     }
     return k;
 }
+// d1.9 (the author: "There is never a reason to render 4 monitors, since the game only supports 3 players at maximum"): the box
+// the game window spans = only the monitors the players get (player 1's + players 2 / 3's, whether they're in or not - the
+// window doesn't change size when someone joins), at most 3. A 4th monitor outside that box isn't drawn at all. (One that
+// sits INSIDE the box - e.g. between two used ones - is still drawn and covered black: the window is one rectangle.)
+// out = {left, top, right, bottom} on the desktop. Returns the number of monitors used (< 2 = no layout).
+static int MonitorSpanUsed(const MonRect* m, int n, const int* asg, int share2, int out[4])
+{
+    int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        if (!i || m[i].x < x0) x0 = m[i].x;
+        if (!i || m[i].y < y0) y0 = m[i].y;
+        if (!i || m[i].x + m[i].w > x1) x1 = m[i].x + m[i].w;
+        if (!i || m[i].y + m[i].h > y1) y1 = m[i].y + m[i].h;
+    }
+    out[0] = x0; out[1] = y0; out[2] = x1; out[3] = y1;
+    if (n < 2) return n;
+    float reg[3][4];
+    int used = MonitorRegions(m, n, x0, y0, x1 - x0, y1 - y0, (float)(x1 - x0), (float)(y1 - y0), share2, true, true, reg, asg);
+    if (used < 2) return used;
+    bool first = true; int k = 0, seen[3] = {-1, -1, -1};
+    for (int p = 0; p < 3; ++p)
+    {
+        if (reg[p][2] <= 0.f) continue;
+        int l = x0 + (int)(reg[p][0] + 0.5f), t = y0 + (int)(reg[p][1] + 0.5f), r = l + (int)(reg[p][2] + 0.5f), b = t + (int)(reg[p][3] + 0.5f);
+        for (int i = 0; i < n; ++i)   // count each monitor once (two players sharing one = one monitor)
+            if (l >= m[i].x && t >= m[i].y && r <= m[i].x + m[i].w && b <= m[i].y + m[i].h && i != seen[0] && i != seen[1] && i != seen[2]) { seen[k < 3 ? k : 2] = i; ++k; break; }
+        if (first || l < out[0]) out[0] = l;
+        if (first || t < out[1]) out[1] = t;
+        if (first || r > out[2]) out[2] = r;
+        if (first || b > out[3]) out[3] = b;
+        first = false;
+    }
+    return k;
+}
 // d1.9: a monitor named in the settings ("\\.\DISPLAY2", the name Windows gives it - the settings app shows them) -> its
 // index in m, -1 = not connected now / not set (Auto)
 static int MonitorByName(const MonRect* m, int n, const wchar_t* dev)
