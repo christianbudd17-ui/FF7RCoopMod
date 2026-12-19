@@ -102,6 +102,26 @@ int main()
         if (MonitorByName(m, 2, L"\\\\.\\display2") != 1 || MonitorByName(m, 2, L"\\\\.\\DISPLAY3") != -1 || MonitorByName(m, 2, L"") != -1)
         { ++fails; printf("FAIL 11 MonitorByName\n"); }
     }
+    {   // 12 (d1.9): the window spans only the monitors the players use - 4 monitors in a row: monitor 4 left out
+        MonRect m[4] = {{0, 0, 1920, 1080, true}, {1920, 0, 1920, 1080, false}, {3840, 0, 1920, 1080, false}, {5760, 0, 1920, 1080, false}};
+        int sp[4], u = MonitorSpanUsed(m, 4, nullptr, 0, sp);
+        if (u != 3 || sp[0] != 0 || sp[1] != 0 || sp[2] != 5760 || sp[3] != 1080) { ++fails; printf("FAIL 12 auto span %d: %d,%d,%d,%d\n", u, sp[0], sp[1], sp[2], sp[3]); }
+        int a[3] = {3, 2, -1};   // P1 on the far right, P2 the 3rd, P3 Auto = the first free left to right = monitor 1 -> spans everything
+        u = MonitorSpanUsed(m, 4, a, 0, sp);
+        if (u != 3 || sp[0] != 0 || sp[2] != 7680) { ++fails; printf("FAIL 12 picked span %d: %d,%d,%d,%d\n", u, sp[0], sp[1], sp[2], sp[3]); }
+        int b[3] = {2, 3, 3};    // P1 3rd, P2 + P3 share the 4th -> monitors 3 + 4 only
+        u = MonitorSpanUsed(m, 4, b, 0, sp);
+        if (u != 2 || sp[0] != 3840 || sp[2] != 7680 || sp[3] != 1080) { ++fails; printf("FAIL 12 shared span %d: %d,%d,%d,%d\n", u, sp[0], sp[1], sp[2], sp[3]); }
+    }
+    {   // 13: ultrawide main + two 1080p side by side + a 1080p ABOVE the ultrawide (the author's dad's kind of setup)
+        MonRect m[4] = {{0, 0, 3440, 1440, true}, {-1920, 360, 1920, 1080, false}, {3440, 360, 1920, 1080, false}, {760, -1080, 1920, 1080, false}};
+        int sp[4], u = MonitorSpanUsed(m, 4, nullptr, 0, sp);
+        // Auto: P2 / P3 = the next free left to right (then top to bottom): left 1080p (-1920), then the one above (x 760)
+        if (u != 3 || sp[0] != -1920 || sp[1] != -1080 || sp[2] != 3440 || sp[3] != 1440) { ++fails; printf("FAIL 13 auto span %d: %d,%d,%d,%d\n", u, sp[0], sp[1], sp[2], sp[3]); }
+        int a[3] = {0, 1, 2};    // picked: the three in a row -> the one above is left out
+        u = MonitorSpanUsed(m, 4, a, 0, sp);
+        if (u != 3 || sp[0] != -1920 || sp[1] != 0 || sp[2] != 5360 || sp[3] != 1440) { ++fails; printf("FAIL 13 picked span %d: %d,%d,%d,%d\n", u, sp[0], sp[1], sp[2], sp[3]); }
+    }
     printf(fails ? "%d FAILED\n" : "ALL OK\n", fails);
     return fails != 0;
 }
