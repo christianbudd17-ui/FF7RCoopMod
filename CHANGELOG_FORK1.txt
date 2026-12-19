@@ -1,5 +1,47 @@
 fork1 changelog (newest first). Base: v19.8 (stable, md5 7cd44b01cad22c95a9fbd877469fa9d2).
 
+d1.9 (2026-12-17) - MULTIPLE MONITORS, MORE ROBUST (experimental; branch monitors1 on linux1). The author: keep the one
+  spanning window ("Can each player be on any different monitor?" - yes), "detect their monitors through windows and then
+  they can set up which player gets which monitor"; prompted by a user whose ultrawide + two regular monitors didn't display right.
+  - [PictureInPicture] MonitorPlayer1 / MonitorPlayer2 / MonitorPlayer3 = a monitor's Windows name ("\\.\DISPLAY2").
+    Player 1 still takes Main / Left / Middle / Right; players 2 / 3 "Auto" (default) = the next monitor without a player,
+    left to right. A picked monitor that isn't connected = Main / Auto. Two players on one monitor share it (MonitorShare).
+  - pip_hud/30c MonitorRegions: every player's part = their monitor's own rectangle - any size, position or shape (an
+    ultrawide between 1080p monitors, monitors not lined up, stacked, left of the main one, four monitors). MonitorByName.
+    "MONITORS:" lines name each monitor (\\.\DISPLAYn) so a log shows which is which.
+  - Monitors of different heights: the window is as tall as all of them, so the camera FOV is widened from player 1's
+    MONITOR height (was the window's - player 1's view would be zoomed in up-down), and the off-centre lens also moves the
+    picture up / down onto player 1's monitor (was left-right only). The lens self-check checks up-down too and flips it
+    if mirrored (the sign is a guess from the engine's projection - UNTESTED in game).
+  - Settings app d1.9: Split screen > Experimental > Monitors box - the monitors Windows reports (real pixels, refresh rate,
+    the monitor's name, Windows main) drawn to scale with which player gets which, Identify (a big number on each screen for
+    2.5 s), Detect again, a drop-down per player. Same assignment rules as the mod.
+  - Unit tests: tools/tests/unit_monitors.cpp cases 8 - 11 (ultrawide + two 1080p with picks / shared / bad picks, stacked,
+    four monitors, names) - ALL OK (plain g++; wine doesn't run in the cloud container). App tested headless with made-up monitors.
+  - Linux (the author: "What if the user is on linux and we can't auto detect?"): the mod writes FF7RCoopMod_Monitors.txt next
+    to the ini whenever the monitor list changes (name | x | y | width | height | Windows main | Hz | monitor name - as the
+    game sees them, so under Proton / Wine the names match what MonitorPlayerN takes). The settings app reads it when
+    Windows' monitor functions are missing or find nothing ("As the game saw them on <date>"); with no file yet the box
+    says to start the game once - Main / Left / Middle / Right + Auto work without it. Same pattern as Controllers2.txt (d1.8).
+    Not known yet: whether a Linux desktop shows the game several monitors or one big screen (Wayland / Steam Deck docked).
+  - NOT tested in game (the author has one monitor connected now). Test with 2+ monitors: MultiMonitor=1, the picks, a
+    monitor of another height if possible.
+
+d1.8 (2026-12-15) - LINUX (settings app + Linux files only, the DLL is unchanged). From the Linux tester's report
+  (Epic version under Proton: the DLL loads once xinput1_3 is set to native; enumeration / seats / disconnect work; no real
+  pad tested yet) and his patch (merged first: Linux Steam libraries in the app, tools/install_linux.sh, README section).
+  - Settings app: without Windows' joystick functions (Linux) the controller lists come from FF7RCoopMod_Controllers2.txt
+    (the DLL's own list from its last session - Wine's names / VID:PID, the ones [Input2] SeatN matches). Layout = the
+    mod's verdict; unplugged ones marked and skipped by the Auto preview; status line says where the list came from;
+    Learn / Learn all explain that learning needs Windows. Windows behaviour unchanged.
+  - Settings app: the game is also found in Epic installs (Windows: the launcher's Manifests\*.item InstallLocation;
+    Linux: Epic's Linux launcher defaultInstallDir / ~/Games, Heroic ~/Games/Heroic).
+  - tools/FF7RCoopMod_Settings.sh (Linux launcher: checks Python 3 + Tk), shipped in Extras; install_linux.sh also finds
+    Epic installs and prints the Epic / Heroic override steps; README Linux section covers Epic (user.reg override).
+  - Release zip gets a "Linux" folder (the author: make it obvious): install_linux.sh, FF7RCoopMod_Settings.sh,
+    FF7RCoopMod_Settings.pyw, README_LINUX.txt (quick start); the .pyw stays in Extras too.
+  - Version: app d1.8. Tested headless (the tester's Controllers2.txt + a made-up DualSense line; fake Epic home).
+
 d1.7 = "1.1 beta (d1.7 Steam + Epic)" (2026-12-13) - pickup 18 renamed for the release (the author: "We haven't publicly
   released, so I'd say 1.1 beta is still correct"). Steam + Epic tested (field pickup, reticles, field follow fixes).
 

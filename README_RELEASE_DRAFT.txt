@@ -1,6 +1,6 @@
 ﻿FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD
 =====================================================
-Version: 1.1 beta                   Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
+Version: 1.11 beta                  Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
 Created by Christian Budd
 
 
@@ -11,6 +11,14 @@ Welcome to the Final Fantasy VII Remake Co-op mod!
 
 Have fun!
 
+
+WHAT'S NEW IN 1.11 BETA
+-----------------------
+- Multiple monitors (experimental, settings app > Split screen > Experimental) is more robust: monitors of different
+  sizes and positions now work (for example an ultrawide between two regular monitors), and you can pick which monitor
+  each player gets. The settings app finds your monitors by itself and draws them; "Identify" shows each screen's number.
+- Linux / Steam Deck (beta, controllers not tested yet): a "Linux" folder in the zip with an installer, a settings app
+  launcher and a quick start (README_LINUX.txt). The settings app finds Epic installs and lists controllers on Linux.
 
 WHAT'S NEW IN 1.1 BETA
 ----------------------
@@ -29,9 +37,8 @@ WHAT YOU NEED
   DualShock 4 / DualSense (USB or Bluetooth), and generic DirectInput pads. Steam Input is
   NOT needed - the mod reads every controller itself.
 - Player 1 can play on keyboard and mouse - BUT a controller is recommended for the best experience.
-- Linux / Steam Deck (Proton): NOT tested. It may work with the Steam launch option
-  WINEDLLOVERRIDES="xinput1_3=n,b" %command% - controller detection is the most likely problem.
-  If you try it, please send your log (see TROUBLESHOOTING).
+- Linux / Steam Deck (Proton): beta - the mod loads and runs (tested on the Epic version), controllers not fully
+  tested yet. One extra step is required - see "LINUX / STEAM DECK" below. Please send your log (see TROUBLESHOOTING).
 - Nothing else: the settings app is a normal Windows program (FF7RCoopMod_Settings.exe), no Python needed.
 
 
@@ -52,6 +59,7 @@ INSTALL
    "More info" > "Run anyway".
    The "Extras" folder is not needed to play: LICENSE.txt, CHECKSUMS.txt (each file's SHA-256, to check your download)
    and FF7RCoopMod_Settings.pyw (the same settings app as a Python script, for anyone who prefers it).
+   The "Linux" folder is only for Linux / Steam Deck players (see "LINUX / STEAM DECK" below).
 3. Start the game. The mod writes its settings file (FF7RCoopMod.ini) and a log
    (FF7RCoopMod_Coop.log) into the same folder the first time.
 
@@ -60,6 +68,35 @@ The mod never changes the game's own files; it only runs while the game runs.
 UNINSTALL: delete xinput1_3.dll (and FF7RCoopMod.ini / FF7RCoopMod_Coop.log if you like).
 Epic version: the mod also keeps a copy of Windows' own xinput1_3.dll there, named FF7RCoopMod_xinput1_3_system.dll
 (the Epic overlay would otherwise loop the mod's controller calls) - delete it too when you uninstall.
+
+LINUX / STEAM DECK (Proton) - beta, please send your log
+On Linux the game runs through Proton (Wine). Proton uses its own built-in xinput1_3.dll unless told to use the mod's -
+until it is, the mod never loads (no FF7RCoopMod.ini or FF7RCoopMod_Coop.log appears).
+1. Copy the same files into the game folder (End/Binaries/Win64, the one with ff7remake_.exe). Or run
+     sh install_linux.sh   (in the Linux folder - it finds the game in every Steam library, also Flatpak / Snap
+   Steam, and in Epic installs: Epic's Linux launcher and Heroic, and copies the files).
+2. REQUIRED - tell Proton to load the mod:
+   - Steam: right-click the game > Properties > General > Launch Options, enter:
+       WINEDLLOVERRIDES="xinput1_3=n,b" %command%
+   - Heroic / Lutris / Bottles: add the environment variable  WINEDLLOVERRIDES  with the value  xinput1_3=n,b  to the game.
+   - Epic's own Linux launcher (it has no launch options): close the game, back up the game's Wine prefix file
+       ~/.local/share/com.epicgames.eglv2/compat/compatdata/<long id>/pfx/user.reg
+     and add these two lines at the end:
+       [Software\\Wine\\AppDefaults\\ff7remake_.exe\\DllOverrides]
+       "xinput1_3"="native,builtin"
+     (or run winecfg on that prefix: Libraries tab > xinput1_3 > Native then Builtin). An update of the launcher's
+     Proton may undo this - if the mod stops loading, check it first.
+3. Controllers: Steam - in the same Properties window, Controller > "Disable Steam Input" for this game. With Steam
+   Input on, every pad reaches the game as the same kind of virtual Xbox pad, so the mod can't tell them apart (or sees
+   one pad twice). PlayStation pads also need permission to be read directly (/dev/hidraw*): Ubuntu / Debian: sudo apt
+   install steam-devices, then unplug and replug the pad. Most other distributions include these rules with Steam.
+4. The settings app: needs Python 3 with Tk (Ubuntu / Debian: sudo apt install python3-tk). Copy
+   FF7RCoopMod_Settings.pyw and FF7RCoopMod_Settings.sh (Linux folder) into the game folder and run
+     sh FF7RCoopMod_Settings.sh
+   (or double-click it and choose Run). Every setting works. The app can't read controllers itself on Linux: it lists
+   the controllers the mod found in the game's last session - start the game once with your controllers plugged in,
+   then pick who uses which. The live button display and "press a button" learning don't work on Linux.
+   Changing the Proton version for the game does not affect the mod's files.
 
 
 

@@ -1,4 +1,4 @@
-FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD - SOURCE CODE (1.1 beta)
+FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD - SOURCE CODE (1.11 beta)
 ==============================================================================
 Created by Christian Budd. MIT License - see LICENSE.txt. A fan project, not affiliated with or endorsed by Square
 Enix; no game files or assets are included. The code works on the running game (memory addresses, hooks) - the Steam
@@ -10,6 +10,9 @@ WHAT'S HERE
   translation unit (each file may use what an earlier one defines). input2/*.cpp are separate units (controllers).
   README_FORK1.txt has a map of every module file.
 - FF7RCoopMod_Settings.pyw: the settings app (Python 3 + tkinter). tools/build_exe.sh makes the .exe (PyInstaller).
+- tools/install_linux.sh: Linux / Proton installer (finds the game in every Steam library and Epic install; shipped in the zip's Linux folder).
+- tools/FF7RCoopMod_Settings.sh: Linux launcher for the settings app (checks Python 3 + Tk; shipped in the zip's Linux folder).
+- tools/README_LINUX.txt: Linux quick start (shipped as Linux/README_LINUX.txt).
 - tools/make_presets.py: writes the ready-made difficulty profiles (release/FF7RCoopMod_Profiles).
 - .github/workflows/release.yml: GitHub builds the DLL and the settings app from this source and attaches the player zip
   to a release when one is published (Actions > "Build release" > "Run workflow" = a test build).

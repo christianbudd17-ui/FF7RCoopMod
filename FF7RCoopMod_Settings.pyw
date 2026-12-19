@@ -15,7 +15,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog
 
 APP_TITLE = "FF7R Co-op Mod - Settings  (by Christian Budd)"   # f1.158: credit (the author: "Christian Budd is fine")
-APP_VERSION = "1.1 beta (app d1.7)"   # pickup 6: "Allow AI pathfinding" check box ([General] AllowAIPathfinding) + FieldFollowDelay 1 - 60; pickup 1: General tab - "Players 2 / 3 outside battle" box gets FieldPickup (P2 / P3 open chests / pick up materia, on by default); 1.1 beta (the author: "v1.1 - a rather major change in how the mod operates with regard to the field"; "Still beta"); d1.5: General tab - "Players 2 / 3 outside battle" box (FieldFollowDelay; FieldFollowHold gone - always on) + "Sound" box (SoundAroundPlayers); d1.4: General tab - a closed "Experimental" box: "Players 2 / 3 stay put when they stop moving" ([General] FieldFollowHold, off) + the delay ([General] FieldFollowDelay, 1 - 20 s, default 5) (the author); f1.337: the Reload button is gone (the author); f1.333: code review - the settings file keeps its encoding (UTF-16 / UTF-8 / code page), safe save (temporary file + swap, backup without the read-only flag), notes after values kept, every number box checked (+ whole numbers where the mod reads them), metre boxes accept "2,6" / "2.6 m" and report bad input, no empty file on a fresh Save, a warning when the mod isn't next to the file, the game folder found through Steam (no fixed path), Windows device names as profile names, profiles / presets saved as UTF-8, three character ATB default 85 (Co-op Balanced), thirds texts mention Multiple monitors; f1.332: window camera distance default 2.6 m (was 2.7 - the author's own value); f1.331: "Each player sees" default = their own character + AI-played teammates (the author); f1.330: defaults - Individual health / ATB panels (each player sees their own), windows on Ultra (sharpness 100, detail 1) (the author); f1.327: "Allow Thirds on a normal monitor" (ThirdsLayout) moved to the Troubleshooting tab (the author); Experimental notes updated (the menus' bend is fixed); f1.311: split screen Experimental box - Multiple monitors (MultiMonitor / MonitorPlayer1 / MonitorShare); 1.0 beta (app f1.284): the release name - shipped as FF7RCoopMod_Settings.exe (tools/build_exe.sh); f1.281c: every built-in difficulty preset sets "Dynamic difficulty" ([Balance] DynamicDifficulty=1 - the author: "They should ALL default to dynamic difficulty"); a preset applied while "Same difficulty" is picked switches it back to Dynamic; "Save as preset" stores the choice too; f1.281b: the Co-op Balanced preset = the author's settings: three character party ATB 85 % (was 90); f1.280b: Balance tab - "One row per player - only the two people who are playing count" under the ATB / command menu boxes of the two / three character and Global sets (the author asked why the two character party has a 3rd row); f1.276: the one character party has player 1's ATB speed too (default 100; Hard 85 / Extreme 80 presets); f1.275: players' ATB speed is part of each party-size set / the Global set; presets set it per set; f1.274e: "Player N: darken their view when menu is open" (the author - "(split screen)" dropped); f1.274d: "Player N's menu slowdown speed (%)" labels (the author); f1.274c: Balance tab - the Same / Dynamic difficulty choice is a drop-down (the author); f1.274b: window cameras - "Player 2 and Player 3's cameras use the same values" (the author's wording); ticked = player 3's box closed and grayed out, player 2's box named for both; f1.274: Troubleshooting "Apply enemy setting changes immediately" ([General] EnemyChangesApplyNow, testing); the Experimental tab is gone - its Thirds settings are a closed "Experimental" + / - box on the Split screen tab (the author); f1.273: the Global box's numbers are checked on Save like the others (code review #64), the box name in the message; f1.272b: "(recommended)" on "Dynamic difficulty based on human player count" (the author); f1.272: Balance tab - "Same difficulty no matter how many humans are playing" (one Global box, [BalanceGlobal], DynamicDifficulty=0) or "Dynamic difficulty based on human player count" (the three boxes); the command menus' slowdown and darkening moved into each box (per set; a missing key = the old shared one); presets set the slowdown per set and fill the Global set with the two character values; the per-set "Dynamic difficulty" tick box is gone (always 1); f1.271: Balance tab - the one / two / three character party settings are three boxes, each with a + / - button, all open (was a drop-down showing one at a time - the author); their note: settings go up mid-battle, never down; f1.265: the Co-op Hard preset = the author's ini again (one character 110 / 90 / 110 / 110, attack rate 120 / 130 for two / three); f1.263: the Co-op Hard preset = the author's own values (one character 150 / 85 / 130 / 150); f1.238: version only; f1.237: version only; f1.236: version only; f1.235: version only; f1.234: version only; f1.233: version only; f1.232: version only; f1.231: version only; f1.230: version only; f1.229: version only; f1.228: version only; f1.227: the EnemyHP tooltip (bosses take less damage instead); f1.226: version only; f1.225: the BossSpreadNearest tooltip (now only a fallback); f1.224: Troubleshooting "Bosses that chase the nearest player spread out too" (BossSpreadNearest, testing); f1.223: version only; f1.222: the Co-op Hard preset has no menu slowdown (0 for each player, was 50); f1.221 / f1.220 / f1.219 / f1.218 / f1.217 / f1.216 / f1.215: version only; f1.214: "Bosses spread their attention" (BossTargetSpread) removed - bosses follow the enemy settings; f1.213: Troubleshooting "Bosses treat AI teammates like players" (testing); f1.208 (the author): Balance tab - "Command menus: slowdown and darkening": each player's menu slowdown with their own "darken their view (split screen)" box under it ([General] MenuDarkenSplitPlayer1 / 2 / 3), then "Shared screen: darken when anyone's menu is open" (MenuDarken, moved from Screen effects); f1.200 (tooltip review, the author): round 2 - Claude's suggestions applied (the author: "go ahead and apply them"): repeated first lines and duplicate notes gone, clearer camera / key labels, window camera distance / height in meters, no button-icons row on Player 1's tab; the detailed log always on - its check box removed, the Log box just says where the log is; the author's typed wording from the review doc (rows 5, 16, 18 - 22, 24, 27, 28, 31, 57, 62, 63, 68, 69); "Only while that many people play" -> "Dynamic difficulty based on human player count" with a clearer tooltip, the note under it removed; "Go after weakened players" / "Weakened below" -> "Target weakened players (chance)" / "...weakened = below this % health"; "Extra look-down" (ExtraTilt) removed - always 5 degrees; "...walls and scenery only" (WallsOnly) removed - always on; "...if it zooms out at most" -> "Extra zoom out for nearby enemies"; "Screen space used" -> "Screen fill before zooming out" with a clearer tooltip; "Extra distance back" -> "Distance back (m)" - now the plain distance from player 1 (1 - 30 m, default 8 m = the game's usual 5 m + the old 3 m; presets Close 5.5 m, Wide 9 m); "Aim" -> "Camera aim" with a clearer tooltip; the split screen "When the game starts" tooltip shortened; Battle messages - the author's tooltips, the note under the box removed; "Swing-back speed" -> "Auto return speed"; DynamicTargetFps default 55 (was 60) + the "higher than the game's setting = off" note in its tooltip; "Swing back after (s)" -> "Auto return (s)" with the author's tooltip; "Move relative to the window" (WindowControlsFollowView) removed - always on; the allowed range beside each number box again (gray), not in the tooltip; split screen key "Split screen is activated when:" (Never / Battle only / Always tooltip), "Change split screen layout"; "Keep player 1 centred by" (SplitAim Turn / Slide) and the window camera "Direction" (WindowView Behind / Main) removed - always Turn / Behind; "When the game starts" (In / Out / Auto) -> Auto / Off "Join P2 / P3 when the game starts", default Auto; the join-button hold time (JoinHoldSeconds) removed - always 1 second; "P2 / P3 badges" -> "P2 / P3 joined status indicator" with the author's tooltip; "gray" spelling; "P2 / P3 reticle color" (Accents / Whole) removed - always the accents; "color" spelling everywhere; "Co-op keys reminder on join" (ShowTips) and "P2 / P3 command HUD in their window" (OwnCommandHud) removed - the reminder is gone, the command HUD always on; "P2 / P3 target markers" -> "target reticles"; the keyboard hot swap row reworded; f1.199: "No hot swap for a keyboard leader" on by default and ticked automatically when "Player 1 uses a controller" is unticked (the author); f1.192: tooltip rows #5 / #16 - "A knocked-out leader still hands over either way" dropped (wrong since f1.126; the author: "Yes"); f1.191: Split screen tab - "KO: keep P1's view on P1" (KOCameraOnPlayer1) removed with the old KO hand-off (review row #43); f1.189: the split screen's "When the game starts" row gets its own tooltip (it showed the joining one - review row #64); f1.188: General > On screen - "...showing their own character" (OwnHudCharacter) removed, always on (the author); f1.187: tooltips without the repeated "- click Set... and press the new key" / "Save, then F6 in game" endings (the author); f1.178: General tab > On screen - GameReticleTint (Accents / Whole); the drawn-HUD options (EnemyHPNumbers, EnemyNameSize) gone - players 2 / 3 always get the game's own numbers / enemy bar / reticle; f1.162: Battle messages at the right edge (MessageLogX default 0); f1.161: Split screen tab > Battle messages (MessageLogX / MessageLogY); f1.158: title credit; f1.157: defaults - split screen on (battle only), Co-op Balanced (2 / 3 people; 1 person = the normal game), preset "Default" -> "Vanilla"; f1.156: players 2 and 3 can't pick the same color; f1.155: hover tooltips - short labels on screen, the full explanation / default / range in a tooltip; long gray notes -> one line + tooltip; f1.152: Troubleshooting > Log - Detailed log check box; f1.151b: note on the Balance tab - enemy settings never change during a battle (F6 too); f1.151: enemy settings per party size ([Balance1] / [Balance2] / [Balance3], Balance tab drop-down; presets fill all three); f1.149: EnemyNameSize (Balance > Enemy info); f1.148: size defaults 90 / 85 / 85 (panel + command HUD), ShowFPS on the Troubleshooting tab; f1.146: Thirds nudges (Experimental > Split screen); f1.145: Command HUD / menus size per view size (Split screen tab); f1.144: Dynamic quality guardrail note (off when the game's frame rate limit is below the target); f1.143: QuietPageSetup (Experimental > Command menus) removed; f1.142: Panel size per view size (half / third / quarter); f1.141: gap fix always on - PartyPanelCloseGaps box + known-issue note removed; f1.140: PartyPanelCloseGaps Off / Try 1 / Try 2; f1.139: Experimental > Health / ATB panel: PartyPanelCloseGaps; f1.138b: known-issue note (Individual + own + AI teammates: a gap where a middle row is hidden); f1.138: no Blue color; f1.136: [PlayerN] Color (player tabs); f1.135: Panel size (PartyPanelScale); f1.133: Health / ATB panel rows - Whole party / Own + AI teammates / Only their own; f1.125: Bias default 0.4, Knock-outs box removed (always on); f1.124: KoKeepLeader (General > Knock-outs), ScreenMargin 0.6 / ExtraTilt 5 defaults; f1.123: [Camera] WallsOnly / ExtraTilt (Fine-tune); f1.121: TalkScenes text (+ cinematic shots); f1.120: [Camera] TalkScenes (Co-op camera tab); f1.118: ShowClock (Troubleshooting tab); f1.117b: dynamic-quality target note; f1.117: Health / ATB panel (Split screen tab); f1.116: OwnCommandHud (General tab); f1.113: Dynamic quality (split-screen tab); f1.111: the author's co-op camera values are the defaults; f1.108: EnemyHPNumbers; f1.106: DangerPerScreen / DangerHealth; f1.105: MenuDarken; f1.104: Troubleshooting tab (WindowsForAI); settings app version (f1.98 = 2026-10-22 review fixes E3 / E7 / E13 + dead code; works with f1.89 and later)
+APP_VERSION = "1.11 beta (app d1.9)"   # 1.11 beta (the author: "v1.11"); d1.9: Split screen > Experimental - a Monitors box: the monitors Windows reports drawn to scale, Identify, a monitor per player ([PictureInPicture] MonitorPlayer1 / 2 / 3 = the Windows name, players 2 / 3 Auto); d1.8: Linux - controller list from FF7RCoopMod_Controllers2.txt (no Windows joystick functions), the game found in Epic installs (Windows manifests; Linux Epic launcher / Heroic) and Linux Steam libraries (the tester's patch); pickup 6: "Allow AI pathfinding" check box ([General] AllowAIPathfinding) + FieldFollowDelay 1 - 60; pickup 1: General tab - "Players 2 / 3 outside battle" box gets FieldPickup (P2 / P3 open chests / pick up materia, on by default); 1.1 beta (the author: "v1.1 - a rather major change in how the mod operates with regard to the field"; "Still beta"); d1.5: General tab - "Players 2 / 3 outside battle" box (FieldFollowDelay; FieldFollowHold gone - always on) + "Sound" box (SoundAroundPlayers); d1.4: General tab - a closed "Experimental" box: "Players 2 / 3 stay put when they stop moving" ([General] FieldFollowHold, off) + the delay ([General] FieldFollowDelay, 1 - 20 s, default 5) (the author); f1.337: the Reload button is gone (the author); f1.333: code review - the settings file keeps its encoding (UTF-16 / UTF-8 / code page), safe save (temporary file + swap, backup without the read-only flag), notes after values kept, every number box checked (+ whole numbers where the mod reads them), metre boxes accept "2,6" / "2.6 m" and report bad input, no empty file on a fresh Save, a warning when the mod isn't next to the file, the game folder found through Steam (no fixed path), Windows device names as profile names, profiles / presets saved as UTF-8, three character ATB default 85 (Co-op Balanced), thirds texts mention Multiple monitors; f1.332: window camera distance default 2.6 m (was 2.7 - the author's own value); f1.331: "Each player sees" default = their own character + AI-played teammates (the author); f1.330: defaults - Individual health / ATB panels (each player sees their own), windows on Ultra (sharpness 100, detail 1) (the author); f1.327: "Allow Thirds on a normal monitor" (ThirdsLayout) moved to the Troubleshooting tab (the author); Experimental notes updated (the menus' bend is fixed); f1.311: split screen Experimental box - Multiple monitors (MultiMonitor / MonitorPlayer1 / MonitorShare); 1.0 beta (app f1.284): the release name - shipped as FF7RCoopMod_Settings.exe (tools/build_exe.sh); f1.281c: every built-in difficulty preset sets "Dynamic difficulty" ([Balance] DynamicDifficulty=1 - the author: "They should ALL default to dynamic difficulty"); a preset applied while "Same difficulty" is picked switches it back to Dynamic; "Save as preset" stores the choice too; f1.281b: the Co-op Balanced preset = the author's settings: three character party ATB 85 % (was 90); f1.280b: Balance tab - "One row per player - only the two people who are playing count" under the ATB / command menu boxes of the two / three character and Global sets (the author asked why the two character party has a 3rd row); f1.276: the one character party has player 1's ATB speed too (default 100; Hard 85 / Extreme 80 presets); f1.275: players' ATB speed is part of each party-size set / the Global set; presets set it per set; f1.274e: "Player N: darken their view when menu is open" (the author - "(split screen)" dropped); f1.274d: "Player N's menu slowdown speed (%)" labels (the author); f1.274c: Balance tab - the Same / Dynamic difficulty choice is a drop-down (the author); f1.274b: window cameras - "Player 2 and Player 3's cameras use the same values" (the author's wording); ticked = player 3's box closed and grayed out, player 2's box named for both; f1.274: Troubleshooting "Apply enemy setting changes immediately" ([General] EnemyChangesApplyNow, testing); the Experimental tab is gone - its Thirds settings are a closed "Experimental" + / - box on the Split screen tab (the author); f1.273: the Global box's numbers are checked on Save like the others (code review #64), the box name in the message; f1.272b: "(recommended)" on "Dynamic difficulty based on human player count" (the author); f1.272: Balance tab - "Same difficulty no matter how many humans are playing" (one Global box, [BalanceGlobal], DynamicDifficulty=0) or "Dynamic difficulty based on human player count" (the three boxes); the command menus' slowdown and darkening moved into each box (per set; a missing key = the old shared one); presets set the slowdown per set and fill the Global set with the two character values; the per-set "Dynamic difficulty" tick box is gone (always 1); f1.271: Balance tab - the one / two / three character party settings are three boxes, each with a + / - button, all open (was a drop-down showing one at a time - the author); their note: settings go up mid-battle, never down; f1.265: the Co-op Hard preset = the author's ini again (one character 110 / 90 / 110 / 110, attack rate 120 / 130 for two / three); f1.263: the Co-op Hard preset = the author's own values (one character 150 / 85 / 130 / 150); f1.238: version only; f1.237: version only; f1.236: version only; f1.235: version only; f1.234: version only; f1.233: version only; f1.232: version only; f1.231: version only; f1.230: version only; f1.229: version only; f1.228: version only; f1.227: the EnemyHP tooltip (bosses take less damage instead); f1.226: version only; f1.225: the BossSpreadNearest tooltip (now only a fallback); f1.224: Troubleshooting "Bosses that chase the nearest player spread out too" (BossSpreadNearest, testing); f1.223: version only; f1.222: the Co-op Hard preset has no menu slowdown (0 for each player, was 50); f1.221 / f1.220 / f1.219 / f1.218 / f1.217 / f1.216 / f1.215: version only; f1.214: "Bosses spread their attention" (BossTargetSpread) removed - bosses follow the enemy settings; f1.213: Troubleshooting "Bosses treat AI teammates like players" (testing); f1.208 (the author): Balance tab - "Command menus: slowdown and darkening": each player's menu slowdown with their own "darken their view (split screen)" box under it ([General] MenuDarkenSplitPlayer1 / 2 / 3), then "Shared screen: darken when anyone's menu is open" (MenuDarken, moved from Screen effects); f1.200 (tooltip review, the author): round 2 - Claude's suggestions applied (the author: "go ahead and apply them"): repeated first lines and duplicate notes gone, clearer camera / key labels, window camera distance / height in meters, no button-icons row on Player 1's tab; the detailed log always on - its check box removed, the Log box just says where the log is; the author's typed wording from the review doc (rows 5, 16, 18 - 22, 24, 27, 28, 31, 57, 62, 63, 68, 69); "Only while that many people play" -> "Dynamic difficulty based on human player count" with a clearer tooltip, the note under it removed; "Go after weakened players" / "Weakened below" -> "Target weakened players (chance)" / "...weakened = below this % health"; "Extra look-down" (ExtraTilt) removed - always 5 degrees; "...walls and scenery only" (WallsOnly) removed - always on; "...if it zooms out at most" -> "Extra zoom out for nearby enemies"; "Screen space used" -> "Screen fill before zooming out" with a clearer tooltip; "Extra distance back" -> "Distance back (m)" - now the plain distance from player 1 (1 - 30 m, default 8 m = the game's usual 5 m + the old 3 m; presets Close 5.5 m, Wide 9 m); "Aim" -> "Camera aim" with a clearer tooltip; the split screen "When the game starts" tooltip shortened; Battle messages - the author's tooltips, the note under the box removed; "Swing-back speed" -> "Auto return speed"; DynamicTargetFps default 55 (was 60) + the "higher than the game's setting = off" note in its tooltip; "Swing back after (s)" -> "Auto return (s)" with the author's tooltip; "Move relative to the window" (WindowControlsFollowView) removed - always on; the allowed range beside each number box again (gray), not in the tooltip; split screen key "Split screen is activated when:" (Never / Battle only / Always tooltip), "Change split screen layout"; "Keep player 1 centred by" (SplitAim Turn / Slide) and the window camera "Direction" (WindowView Behind / Main) removed - always Turn / Behind; "When the game starts" (In / Out / Auto) -> Auto / Off "Join P2 / P3 when the game starts", default Auto; the join-button hold time (JoinHoldSeconds) removed - always 1 second; "P2 / P3 badges" -> "P2 / P3 joined status indicator" with the author's tooltip; "gray" spelling; "P2 / P3 reticle color" (Accents / Whole) removed - always the accents; "color" spelling everywhere; "Co-op keys reminder on join" (ShowTips) and "P2 / P3 command HUD in their window" (OwnCommandHud) removed - the reminder is gone, the command HUD always on; "P2 / P3 target markers" -> "target reticles"; the keyboard hot swap row reworded; f1.199: "No hot swap for a keyboard leader" on by default and ticked automatically when "Player 1 uses a controller" is unticked (the author); f1.192: tooltip rows #5 / #16 - "A knocked-out leader still hands over either way" dropped (wrong since f1.126; the author: "Yes"); f1.191: Split screen tab - "KO: keep P1's view on P1" (KOCameraOnPlayer1) removed with the old KO hand-off (review row #43); f1.189: the split screen's "When the game starts" row gets its own tooltip (it showed the joining one - review row #64); f1.188: General > On screen - "...showing their own character" (OwnHudCharacter) removed, always on (the author); f1.187: tooltips without the repeated "- click Set... and press the new key" / "Save, then F6 in game" endings (the author); f1.178: General tab > On screen - GameReticleTint (Accents / Whole); the drawn-HUD options (EnemyHPNumbers, EnemyNameSize) gone - players 2 / 3 always get the game's own numbers / enemy bar / reticle; f1.162: Battle messages at the right edge (MessageLogX default 0); f1.161: Split screen tab > Battle messages (MessageLogX / MessageLogY); f1.158: title credit; f1.157: defaults - split screen on (battle only), Co-op Balanced (2 / 3 people; 1 person = the normal game), preset "Default" -> "Vanilla"; f1.156: players 2 and 3 can't pick the same color; f1.155: hover tooltips - short labels on screen, the full explanation / default / range in a tooltip; long gray notes -> one line + tooltip; f1.152: Troubleshooting > Log - Detailed log check box; f1.151b: note on the Balance tab - enemy settings never change during a battle (F6 too); f1.151: enemy settings per party size ([Balance1] / [Balance2] / [Balance3], Balance tab drop-down; presets fill all three); f1.149: EnemyNameSize (Balance > Enemy info); f1.148: size defaults 90 / 85 / 85 (panel + command HUD), ShowFPS on the Troubleshooting tab; f1.146: Thirds nudges (Experimental > Split screen); f1.145: Command HUD / menus size per view size (Split screen tab); f1.144: Dynamic quality guardrail note (off when the game's frame rate limit is below the target); f1.143: QuietPageSetup (Experimental > Command menus) removed; f1.142: Panel size per view size (half / third / quarter); f1.141: gap fix always on - PartyPanelCloseGaps box + known-issue note removed; f1.140: PartyPanelCloseGaps Off / Try 1 / Try 2; f1.139: Experimental > Health / ATB panel: PartyPanelCloseGaps; f1.138b: known-issue note (Individual + own + AI teammates: a gap where a middle row is hidden); f1.138: no Blue color; f1.136: [PlayerN] Color (player tabs); f1.135: Panel size (PartyPanelScale); f1.133: Health / ATB panel rows - Whole party / Own + AI teammates / Only their own; f1.125: Bias default 0.4, Knock-outs box removed (always on); f1.124: KoKeepLeader (General > Knock-outs), ScreenMargin 0.6 / ExtraTilt 5 defaults; f1.123: [Camera] WallsOnly / ExtraTilt (Fine-tune); f1.121: TalkScenes text (+ cinematic shots); f1.120: [Camera] TalkScenes (Co-op camera tab); f1.118: ShowClock (Troubleshooting tab); f1.117b: dynamic-quality target note; f1.117: Health / ATB panel (Split screen tab); f1.116: OwnCommandHud (General tab); f1.113: Dynamic quality (split-screen tab); f1.111: the author's co-op camera values are the defaults; f1.108: EnemyHPNumbers; f1.106: DangerPerScreen / DangerHealth; f1.105: MenuDarken; f1.104: Troubleshooting tab (WindowsForAI); settings app version (f1.98 = 2026-10-22 review fixes E3 / E7 / E13 + dead code; works with f1.89 and later)
 
 
 def installed_mod_version(ini_path):
@@ -148,6 +148,8 @@ class _JoyCapsW(ctypes.Structure):   # v13.4
 class Joysticks:
     def __init__(self):
         self.dll = None
+        self.list_path = None    # d1.8 (Linux): FF7RCoopMod_Controllers2.txt next to the ini - used when Windows' joystick functions are missing
+        self.list_time = None    # d1.8: when the game last wrote that list (shown in the status line)
         if sys.platform == "win32":
             try:
                 self.dll = ctypes.windll.winmm
@@ -194,6 +196,8 @@ class Joysticks:
                 vp, nm = item.split("=")
                 v, p_ = (int(x, 16) for x in vp.split(":"))
                 out.append({"jid": jid, "vid": v, "pid": p_, "name": nm, "buttons": 12, "axes": 4})
+        elif not self.dll:
+            out = self.scan_list_file()
         elif self.dll:
             for jid in range(16):
                 ji = _JoyInfoEx(); ji.dwSize = ctypes.sizeof(ji); ji.dwFlags = 0xFF
@@ -227,11 +231,45 @@ class Joysticks:
             key = (d["vid"], d["pid"])
             seen[key] = seen.get(key, 0) + 1
             d["nth"] = seen[key]
+            if d.get("from_file"):   # d1.8: the mod's own verdict (its layout column) - XInput can't be asked here
+                d["kind"] = d["layout"]
+                d["gamepad"] = d["kind"] != "other" or bool(gamepad_name(d["name"]))
+                continue
             d["kind"] = "PlayStation" if d["vid"] == 0x054C else \
                         "Xbox" if key in xpads or d["vid"] == 0x045E or xbox_type_name(d["name"]) else "other"
             d["gamepad"] = d["kind"] != "other" or (gamepad_name(d["name"]) and d["buttons"] >= 8 and d["axes"] >= 2)
         for d in out:
             d["value"] = "%04X:%04X" % (d["vid"], d["pid"]) + ("#%d" % d["nth"] if seen[(d["vid"], d["pid"])] > 1 else "")
+        return out
+
+    def scan_list_file(self):
+        """d1.8 (Linux / Proton - the tester's report): no Windows joystick functions here, so list the controllers the mod
+        itself found in its last game session (FF7RCoopMod_Controllers2.txt, written by the DLL next to the ini). These are
+        the same names / VID:PID values the mod matches [Input2] SeatN against (Wine's view, not Linux's). Line format:
+        id | present | VID:PID | name | channels | layout | XInput slot | device path | DirectInput name | DirectInput instance name"""
+        self.list_time = None
+        out = []
+        if not self.list_path or not os.path.isfile(self.list_path):
+            return out
+        try:
+            text = read_text_file(self.list_path)[0]
+            self.list_time = os.path.getmtime(self.list_path)
+        except (OSError, UnicodeError, ValueError):
+            return out
+        for line in text_lines(text):
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            f = [x.strip() for x in line.split("|")]
+            if len(f) < 6:
+                continue
+            try:
+                v, p_ = (int(x, 16) for x in f[2].split(":"))
+                did = int(f[0])
+            except ValueError:
+                continue
+            layout = {"xbox": "Xbox", "playstation": "PlayStation"}.get(f[5].lower(), "other")
+            out.append({"jid": -1000 - did, "vid": v, "pid": p_, "name": f[3] or "controller", "buttons": 0, "axes": 0,
+                        "from_file": True, "present": f[1].lower() == "yes", "layout": layout})
         return out
 
 
@@ -240,6 +278,166 @@ DI_AXIS_NAMES = ["X", "Y", "Z", "Rx", "Ry", "Rz", "Slider1", "Slider2"]
 SEAT_KEYS = {"Player1": "Seat1", "Player2": "Seat2", "Player3": "Seat3"}
 AUTO_TEXT = "Auto - the first free gamepad"
 KIND_TEXT = {"Xbox": "Xbox-type (XInput)", "PlayStation": "PlayStation", "other": "other controller"}
+LIST2_NAME = "FF7RCoopMod_Controllers2.txt"   # d1.8: written by the mod (input/40b In2WriteList) next to the ini
+NO_LEARN_TEXT = ("Learning buttons needs the Windows version of this app - it can't read controllers on this computer "
+                 "(on Linux the game sees them through Proton / Wine, this app can't).\n\nType the button numbers in instead.")
+
+
+# d1.9 (the author 2026-12-17: "detect their monitors through windows and then they can set up which player gets which monitor"):
+# the monitors as Windows has them. Each = dict(dev "\\.\DISPLAY2", x, y, w, h (real pixels, from the display settings),
+# hz, name (the monitor's own name), primary, lx, ly, lw, lh (the rectangle in this app's coordinates - for Identify)).
+# Sorted left to right, then top to bottom; their number on screen = that order + 1 (the same as Identify shows).
+class _DevModeW(ctypes.Structure):
+    _fields_ = [("dmDeviceName", ctypes.c_wchar * 32), ("dmSpecVersion", ctypes.c_ushort), ("dmDriverVersion", ctypes.c_ushort),
+                ("dmSize", ctypes.c_ushort), ("dmDriverExtra", ctypes.c_ushort), ("dmFields", ctypes.c_uint),
+                ("dmPositionX", ctypes.c_long), ("dmPositionY", ctypes.c_long), ("dmDisplayOrientation", ctypes.c_uint),
+                ("dmDisplayFixedOutput", ctypes.c_uint), ("dmColor", ctypes.c_short), ("dmDuplex", ctypes.c_short),
+                ("dmYResolution", ctypes.c_short), ("dmTTOption", ctypes.c_short), ("dmCollate", ctypes.c_short),
+                ("dmFormName", ctypes.c_wchar * 32), ("dmLogPixels", ctypes.c_ushort), ("dmBitsPerPel", ctypes.c_uint),
+                ("dmPelsWidth", ctypes.c_uint), ("dmPelsHeight", ctypes.c_uint), ("dmDisplayFlags", ctypes.c_uint),
+                ("dmDisplayFrequency", ctypes.c_uint), ("dmICMMethod", ctypes.c_uint), ("dmICMIntent", ctypes.c_uint),
+                ("dmMediaType", ctypes.c_uint), ("dmDitherType", ctypes.c_uint), ("dmReserved1", ctypes.c_uint),
+                ("dmReserved2", ctypes.c_uint), ("dmPanningWidth", ctypes.c_uint), ("dmPanningHeight", ctypes.c_uint)]
+
+class _MonInfoExW(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint), ("rcMonitor", ctypes.c_long * 4), ("rcWork", ctypes.c_long * 4),
+                ("dwFlags", ctypes.c_uint), ("szDevice", ctypes.c_wchar * 32)]
+
+class _DisplayDeviceW(ctypes.Structure):
+    _fields_ = [("cb", ctypes.c_uint), ("DeviceName", ctypes.c_wchar * 32), ("DeviceString", ctypes.c_wchar * 128),
+                ("StateFlags", ctypes.c_uint), ("DeviceID", ctypes.c_wchar * 128), ("DeviceKey", ctypes.c_wchar * 128)]
+
+MONITORS_LIST_NAME = "FF7RCoopMod_Monitors.txt"   # d1.9: written by the mod (pip_hud/30c MonitorWriteList) next to the ini
+
+def read_monitors_file(path):
+    """d1.9 (Linux): the monitors as the game saw them in its last session (the mod writes this file - under Proton / Wine
+    the names match what the mod reads). Returns (list, file time) - ([], None) when there's no file."""
+    mons = []
+    try:
+        text = read_text_file(path)[0]
+        when = os.path.getmtime(path)
+    except (OSError, TypeError, IndexError):
+        return [], None
+    for line in text_lines(text):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        f = [x.strip() for x in line.split("|")]
+        if len(f) < 6:
+            continue
+        try:
+            x, y, w, h = int(f[1]), int(f[2]), int(f[3]), int(f[4])
+            hz = int(f[6]) if len(f) > 6 and f[6] else 0
+        except ValueError:
+            continue
+        if w <= 0 or h <= 0:
+            continue
+        mons.append(dict(dev=f[0], x=x, y=y, w=w, h=h, hz=hz, name=f[7] if len(f) > 7 else "", primary=f[5].lower() == "yes",
+                         lx=x, ly=y, lw=w, lh=h, from_file=True))
+    return mons, when
+
+def list_monitors(list_path=None):
+    """the monitors from Windows; where Windows' monitor functions are missing (Linux) or find nothing: the mod's list file"""
+    mons = _list_monitors_os()
+    src = "windows" if mons else ""
+    if not mons and list_path:
+        mons, when = read_monitors_file(list_path)
+        if mons:
+            src = "file:%s" % time.strftime("%Y-%m-%d %H:%M", time.localtime(when))
+    mons.sort(key=lambda m: (m["x"], m["y"]))
+    for i, m in enumerate(mons):
+        m["num"] = i + 1
+    return mons, src
+
+def _list_monitors_os():
+    fake = os.environ.get("FF7R_FAKE_MONITORS")   # testing only: "\\.\DISPLAY1=0,0,3440,1440,144,LG ULTRAGEAR,1;\\.\DISPLAY2=-1920,360,1920,1080,60,Dell,0"
+    mons = []
+    if fake:
+        for part in fake.split(";"):
+            if "=" not in part:
+                continue
+            dev, v = part.split("=", 1)
+            f = v.split(",")
+            try:
+                x, y, w, h, hz = (int(f[0]), int(f[1]), int(f[2]), int(f[3]), int(f[4]))
+            except (ValueError, IndexError):
+                continue
+            mons.append(dict(dev=dev.strip(), x=x, y=y, w=w, h=h, hz=hz, name=f[5] if len(f) > 5 else "",
+                             primary=len(f) > 6 and f[6].strip() == "1", lx=x, ly=y, lw=w, lh=h))
+    elif os.name == "nt":
+        try:
+            u = ctypes.windll.user32
+            found = []
+            PROC = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)
+            def cb(hm, hdc, rc, lp):
+                mi = _MonInfoExW(); mi.cbSize = ctypes.sizeof(mi)
+                if u.GetMonitorInfoW(ctypes.c_void_p(hm), ctypes.byref(mi)):
+                    found.append(mi)
+                return 1
+            u.EnumDisplayMonitors(None, None, PROC(cb), 0)
+            for mi in found:
+                l, t, r, b = mi.rcMonitor
+                d = dict(dev=mi.szDevice, x=l, y=t, w=r - l, h=b - t, hz=0, name="", primary=bool(mi.dwFlags & 1), lx=l, ly=t, lw=r - l, lh=b - t)
+                dm = _DevModeW(); dm.dmSize = ctypes.sizeof(dm)
+                if u.EnumDisplaySettingsW(mi.szDevice, -1, ctypes.byref(dm)):   # ENUM_CURRENT_SETTINGS: real pixels whatever the scaling
+                    if dm.dmPelsWidth > 0 and dm.dmPelsHeight > 0:
+                        d.update(x=dm.dmPositionX, y=dm.dmPositionY, w=dm.dmPelsWidth, h=dm.dmPelsHeight)
+                    d["hz"] = dm.dmDisplayFrequency
+                dd = _DisplayDeviceW(); dd.cb = ctypes.sizeof(dd)
+                if u.EnumDisplayDevicesW(mi.szDevice, 0, ctypes.byref(dd), 0):
+                    d["name"] = dd.DeviceString.strip()
+                if d["w"] > 0 and d["h"] > 0:
+                    mons.append(d)
+        except Exception:
+            mons = []
+    return [m for m in mons if m["w"] > 0 and m["h"] > 0]
+
+def monitor_label(m):
+    t = "%d: %dx%d" % (m["num"], m["w"], m["h"])
+    if m.get("hz"):
+        t += " %d Hz" % m["hz"]
+    if m.get("name") and m["name"].lower() not in ("generic pnp monitor", "generic non-pnp monitor"):
+        t += " - %s" % m["name"]
+    if m.get("primary"):
+        t += " (Windows main)"
+    return t
+
+def monitor_assign(mons, picks, p2on=True, p3on=True):
+    """Which monitor each player gets - the same rules as the mod (pip_hud/30c MonitorRegions): picks[p] = a monitor's dev
+    name, or "" (player 1: the Windows main monitor; players 2 / 3: Auto = the next free one left to right; none free = share).
+    Returns [index of player 1's, player 2's, player 3's] (-1 = none)."""
+    if len(mons) < 2:
+        return [0 if mons else -1, -1, -1]
+    by = {m["dev"].lower(): i for i, m in enumerate(mons)}
+    pm = [by.get((picks[0] or "").lower(), -1), -1, -1]
+    if pm[0] < 0:
+        pm[0] = next((i for i, m in enumerate(mons) if m["primary"]), 0)
+    rest = [i for i in range(len(mons)) if i != pm[0]]
+    for p in (1, 2):
+        i = by.get((picks[p] or "").lower(), -1)
+        if i >= 0 and i != pm[0]:
+            pm[p] = i
+    for p in (1, 2):
+        if pm[p] < 0:
+            free = [i for i in rest if i not in (pm[1], pm[2])]
+            pm[p] = free[0] if free else (pm[3 - p] if pm[3 - p] >= 0 else rest[0])
+    return pm
+
+MON_TIPS = ["Which monitor is player 1's. The Windows main monitor by default; a monitor picked here by its number stays\n"
+            "player 1's even if Windows' main monitor changes. Not connected = the Windows main monitor.",
+            "Which monitor is player 2's. Auto = the next monitor without a player, left to right.\n"
+            "Picking player 1's monitor isn't possible; the same monitor as player 3 = they share it (see 'P2 / P3 on one monitor').",
+            "Which monitor is player 3's. Auto = the next monitor without a player, left to right.\n"
+            "The same monitor as player 2 = they share it (see 'P2 / P3 on one monitor')."]
+
+def no_joy_status(joy):
+    """d1.8: the status line when Windows' joystick functions are missing (Linux / Proton)."""
+    if joy.list_time is not None:
+        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(joy.list_time))
+        return ("Controller list from the game's last session (%s). Start the game once with the controllers plugged in to "
+                "refresh it. Live buttons and Learn don't work here." % when)
+    return ("This app can't see controllers on this computer. Start the game once with the controllers plugged in - the "
+            "mod writes their list (%s) and this app shows it next time." % LIST2_NAME)
 
 
 def gamepad_name(name):
@@ -586,6 +784,8 @@ PIP = [
     # monitors): [PictureInPicture] MultiMonitor / MonitorPlayer1 / MonitorShare (the mod also still reads MonitorSpanTest)
     ("MultiMonitor", "Multiple monitors: the game spans every monitor, one player per monitor (borderless window)", "bool", "0", None),
     ("MonitorPlayer1", "Player 1's monitor", "choice", "Main", ["Main", "Left", "Middle", "Right"]),
+    ("MonitorPlayer2", "Player 2's monitor", "choice", "Auto", ["Auto"]),   # d1.9: or a monitor's Windows name (the monitors panel)
+    ("MonitorPlayer3", "Player 3's monitor", "choice", "Auto", ["Auto"]),   # d1.9
     ("MonitorShare", "Two monitors, players 2 and 3: how they share the second monitor", "choice", "Columns", ["Columns", "Rows"]),
     ("MultiMonitorAsOneScreen", "Test: treat all monitors as one wide screen (ultrawide layout - halves / thirds of the whole picture)", "bool", "0", None),
     ("WindowsForAI", "Show player 2's / 3's split-screen windows even while the AI plays them (testing only)", "bool", "0", None),
@@ -1205,8 +1405,10 @@ TIPS.update({
     "MultiMonitorAsOneScreen": "For testing the ultrawide layout on several monitors: the spanned picture is treated as one wide screen -\n"
                                "player 1 | player 2 (halves), or player 1 | player 2 | player 3 (thirds). Leave off for normal multi-monitor play.",
     "MonitorPlayer1": "Which monitor is player 1's. Main = the Windows main display. The others go to players 2 and 3, left to right.",
-    "MonitorShare": "With two monitors and three players, players 2 and 3 share the second monitor: Columns = side by side,\n"
+    "MonitorShare": "When players 2 and 3 are on one monitor (two monitors, or both picked the same one): Columns = side by side,\n"
                     "Rows = one above the other.",
+    "MonitorPlayer2": "Which monitor is player 2's. Auto = the next monitor without a player, left to right.",
+    "MonitorPlayer3": "Which monitor is player 3's. Auto = the next monitor without a player, left to right.",
     "WindowsForAI": "Testing only: players 2 / 3's windows show even when nobody has joined, following the AI-played "
                     "character. The split screen itself must be on (F7).\nPlayer 3 needs a controller set up (Player 3 tab) for their window.",
 })
@@ -1385,6 +1587,7 @@ class App(tk.Tk):
         self.xi = XInput()
         self.joy = Joysticks()   # v8.2
         self.ini = IniFile(ini_path)
+        self.joy.list_path = os.path.join(os.path.dirname(os.path.abspath(ini_path)), LIST2_NAME)   # d1.8 (Linux)
         self.vars = {}          # (section, key) -> StringVar
         self.dirty = False
         self.player_ui = {}     # section -> dict of widgets
@@ -1547,10 +1750,163 @@ class App(tk.Tk):
                   foreground="#888", justify="left").grid(row=r, column=0, columnspan=3, sticky="w", pady=(4, 0))
         # f1.311: multiple monitors (its own rows under Thirds)
         mm = ttk.Frame(body); mm.grid(row=r + 1, column=0, columnspan=3, sticky="w", pady=(12, 0))
-        r2 = self.field_rows(mm, "PictureInPicture", [by[k] for k in ["MultiMonitor", "MonitorPlayer1", "MonitorShare", "MultiMonitorAsOneScreen"]])
+        r2 = self.field_rows(mm, "PictureInPicture", [by[k] for k in ["MultiMonitor"]])
+        r2 = self.build_monitors_panel(mm, r2)   # d1.9: detected monitors, preview, Identify, a monitor per player
+        r2 = self.field_rows(mm, "PictureInPicture", [by[k] for k in ["MonitorShare", "MultiMonitorAsOneScreen"]], row0=r2)
         ttk.Label(mm, text="Multiple monitors: the game's own window mode should be Borderless; the mod widens it over every monitor.\n"
                            "Known issue: a short flash when a menu / the pause screen opens or closes. Takes effect after F6 in game or a restart.",
                   foreground="#888", justify="left").grid(row=r2, column=0, columnspan=3, sticky="w", pady=(4, 0))
+
+    # d1.9 (the author 2026-12-17): the monitors Windows reports, drawn to scale, an Identify button, and which monitor each
+    # player gets. Stored as [PictureInPicture] MonitorPlayer1 / 2 / 3 = the monitor's Windows name ("\\.\DISPLAY2"); player 1
+    # may also keep the old Main / Left / Middle / Right, players 2 / 3 "Auto".
+    def build_monitors_panel(self, parent, row):
+        box = ttk.LabelFrame(parent, text="Monitors", padding=8)
+        box.grid(row=row, column=0, columnspan=3, sticky="we", pady=(6, 6))
+        self.mon_canvas = tk.Canvas(box, width=560, height=170, highlightthickness=1, highlightbackground="#bbb", background="#f4f4f4")
+        self.mon_canvas.grid(row=0, column=0, columnspan=4, sticky="w")
+        self.mon_picks = []
+        for p in range(3):
+            key = "MonitorPlayer%d" % (p + 1)
+            real = self.var("PictureInPicture", key, "Main" if p == 0 else "Auto")
+            shown = tk.StringVar()
+            ttk.Label(box, text="Player %d's monitor" % (p + 1)).grid(row=1 + p, column=0, sticky="w", pady=1)
+            cb = ttk.Combobox(box, textvariable=shown, state="readonly", width=48)
+            cb.grid(row=1 + p, column=1, columnspan=2, sticky="w", padx=6)
+            tip(cb, MON_TIPS[p])
+            cb.bind("<<ComboboxSelected>>", lambda e, p=p: self.monitor_picked(p))
+            real.trace_add("write", lambda *a: self.monitors_show())
+            self.mon_picks.append((real, shown, cb))
+        bf = ttk.Frame(box); bf.grid(row=4, column=0, columnspan=4, sticky="w", pady=(6, 0))
+        ttk.Button(bf, text="Identify", command=self.monitors_identify).pack(side="left")
+        ttk.Button(bf, text="Detect again", command=self.monitors_refresh).pack(side="left", padx=6)
+        self.mon_note = ttk.Label(bf, text="", foreground="#888", wraplength=380, justify="left")
+        self.mon_note.pack(side="left", padx=6)
+        self.monitors_refresh()
+        return row + 1
+
+    def monitor_choices(self, p):
+        """(shown text, stored value) for player p's drop-down"""
+        out = []
+        if p == 0:
+            out.append(("Windows main monitor", "Main"))
+            for w in ("Left", "Middle", "Right"):
+                out.append(("%s-most monitor" % w if w != "Middle" else "Middle monitor", w))
+        else:
+            out.append(("Auto (the next monitor without a player)", "Auto"))
+        for m in self.monitors:
+            out.append((monitor_label(m), m["dev"]))
+        cur = self.mon_picks[p][0].get() if hasattr(self, "mon_picks") and len(self.mon_picks) > p else ""
+        if cur.startswith("\\\\") and not any(v.lower() == cur.lower() for _, v in out):
+            out.append(("%s (not connected now - %s)" % (cur, "the Windows main monitor" if p == 0 else "Auto"), cur))
+        return out
+
+    def monitor_picked(self, p):
+        real, shown, cb = self.mon_picks[p]
+        for text, val in self.monitor_choices(p):
+            if text == shown.get():
+                if real.get() != val:
+                    real.set(val)
+                break
+        self.monitors_show()
+
+    def monitors_refresh(self):
+        # d1.9: experimental - whatever goes wrong here must never stop the settings app from opening / saving
+        try:
+            ini = getattr(getattr(self, "ini", None), "path", None)
+            lp = os.path.join(os.path.dirname(os.path.abspath(ini)), MONITORS_LIST_NAME) if ini else None
+            self.monitors, self.mon_src = list_monitors(lp)
+        except Exception:
+            self.monitors, self.mon_src = [], ""
+        try:
+            self.monitors_show()
+        except Exception as e:
+            try:
+                self.mon_canvas.delete("all")
+                self.mon_canvas.create_text(280, 85, text="Couldn't draw the monitors (%s)." % e, fill="#888")
+            except Exception:
+                pass
+
+    def monitor_picks_now(self):
+        """the three picks as monitor names ("" = Main / Auto); Left / Middle / Right turned into a name like the mod does"""
+        picks = []
+        for p, (real, _, _) in enumerate(self.mon_picks):
+            v = real.get().strip()
+            if p == 0 and v in ("Left", "Middle", "Right") and self.monitors:
+                ms = self.monitors   # already left to right
+                i = 0 if v == "Left" else len(ms) - 1 if v == "Right" else (1 if len(ms) >= 3 else next((k for k, m in enumerate(ms) if m["primary"]), 0))
+                v = ms[i]["dev"]
+            picks.append(v if v.startswith("\\\\") else "")
+        return picks
+
+    def monitors_show(self):
+        if not hasattr(self, "mon_picks") or len(self.mon_picks) < 3 or not hasattr(self, "monitors"):
+            return
+        for p, (real, shown, cb) in enumerate(self.mon_picks):
+            ch = self.monitor_choices(p)
+            cb.config(values=[t for t, _ in ch])
+            v = real.get()
+            shown.set(next((t for t, val in ch if val.lower() == v.lower()), ch[0][0]))
+        c = self.mon_canvas
+        c.delete("all")
+        ms = self.monitors
+        if not ms:
+            c.create_text(280, 85, fill="#888", justify="center",
+                          text="No monitors found.\nStart the game once with the mod - it lists your monitors for this box." if os.name != "nt"
+                          else "No monitors found.")
+            self.mon_note.config(text="Player 1: Windows main monitor / Left / Middle / Right still work; players 2 / 3 Auto.")
+            return
+        x0 = min(m["x"] for m in ms); y0 = min(m["y"] for m in ms)
+        x1 = max(m["x"] + m["w"] for m in ms); y1 = max(m["y"] + m["h"] for m in ms)
+        W, H, pad = 560, 170, 10
+        k = min((W - 2 * pad) / float(x1 - x0), (H - 2 * pad) / float(y1 - y0))
+        ox = (W - (x1 - x0) * k) / 2.0; oy = (H - (y1 - y0) * k) / 2.0
+        pm = monitor_assign(ms, self.monitor_picks_now())
+        colors = {0: "#2e7d32", 1: "#c62828", 2: "#6a1b9a"}
+        for i, m in enumerate(ms):
+            ax = ox + (m["x"] - x0) * k; ay = oy + (m["y"] - y0) * k
+            bx = ax + m["w"] * k; by_ = ay + m["h"] * k
+            who = [p for p in range(3) if pm[p] == i] if len(ms) >= 2 else [0]
+            fill = "#ffffff" if who else "#555555"
+            c.create_rectangle(ax + 1, ay + 1, bx - 1, by_ - 1, fill=fill, outline="#333", width=2 if m["primary"] else 1)
+            fg = "#222" if who else "#ddd"
+            c.create_text((ax + bx) / 2, ay + 14, text="%d" % m["num"], font=("Segoe UI", 12, "bold"), fill=fg)
+            c.create_text((ax + bx) / 2, ay + 32, text="%dx%d" % (m["w"], m["h"]), fill=fg)
+            if who:
+                parts = " | ".join("P%d" % (p + 1) for p in who)
+                c.create_text((ax + bx) / 2, (ay + by_) / 2 + 14, text=parts, font=("Segoe UI", 14, "bold"),
+                              fill=colors[who[0]] if len(who) == 1 else "#333")
+            else:
+                c.create_text((ax + bx) / 2, (ay + by_) / 2 + 14, text="black", fill="#ddd")
+        src = getattr(self, "mon_src", "")
+        if len(ms) < 2:
+            note = "Only one monitor connected - the picks apply when more are."
+        else:
+            note = "Thick border = Windows main monitor. Shown as it will be with all three players in."
+        if src.startswith("file:"):   # d1.9 (Linux): from the mod's list - start the game again after changing monitors
+            note = "As the game saw them on %s (start the game again after changing monitors). " % src[5:] + note
+        self.mon_note.config(text=note)
+
+    def monitors_identify(self):
+        for w in getattr(self, "_ident", []):
+            try:
+                w.destroy()
+            except tk.TclError:
+                pass
+        self._ident = []
+        for m in self.monitors:
+            t = tk.Toplevel(self)
+            t.overrideredirect(True)
+            try:
+                t.attributes("-topmost", True)
+            except tk.TclError:
+                pass
+            sz = max(160, min(m["lw"], m["lh"]) // 3)
+            t.geometry("%dx%d+%d+%d" % (sz, sz, m["lx"] + (m["lw"] - sz) // 2, m["ly"] + (m["lh"] - sz) // 2))
+            t.configure(background="#111")
+            tk.Label(t, text=str(m["num"]), font=("Segoe UI", sz // 2, "bold"), fg="white", bg="#111").pack(expand=True, fill="both")
+            self._ident.append(t)
+        self.after(2500, lambda: [w.destroy() for w in self._ident if w.winfo_exists()])
 
     def build_troubleshooting(self):
         # f1.104 (the author: "For the purposes of testing only (because I don't always have multiple players with me) can the
@@ -2400,7 +2756,7 @@ class App(tk.Tk):
 
     def capture_joy(self, v, label, jid):
         if not self.joy.dll:
-            messagebox.showwarning(APP_TITLE, "Can't read controllers this way on this PC.")
+            messagebox.showwarning(APP_TITLE, NO_LEARN_TEXT)
             return
         d = JoyCapture(self, self.joy, label, jid)
         self.wait_window(d)
@@ -2472,7 +2828,7 @@ class App(tk.Tk):
                 out[sec] = pad
                 taken.add(pad["jid"])
         for sec in autos:
-            pad = next((p for p in self.pads if p["gamepad"] and p["jid"] not in taken), None)
+            pad = next((p for p in self.pads if p["gamepad"] and p["jid"] not in taken and p.get("present") is not False), None)
             if pad:
                 out[sec] = pad
                 taken.add(pad["jid"])
@@ -2503,7 +2859,8 @@ class App(tk.Tk):
             if not p1kb:
                 add(AUTO_TEXT, "Auto")
                 for p in sorted(self.pads, key=lambda p: not p["gamepad"]):
-                    add("%s  [%s]%s" % (p["name"], p["value"], "" if p["gamepad"] else "  (not a gamepad)"), p["value"])
+                    add("%s  [%s]%s%s" % (p["name"], p["value"], "" if p["gamepad"] else "  (not a gamepad)",
+                                          "  (unplugged in the last game session)" if p.get("present") is False else ""), p["value"])
             if section == "Player1":
                 ui["combo"].state(["disabled"] if p1kb else ["!disabled", "readonly"])
                 ui["note"].config(text=P1_NOTE_KB if p1kb else P1_NOTE_PAD)
@@ -2532,7 +2889,7 @@ class App(tk.Tk):
                 self.ctl_ui["choice"].set("")
             self.controller_chosen()
         if not self.joy.dll and not os.environ.get("FF7R_FAKE_LIST"):
-            self.status.config(text="Can't list controllers on this PC (Windows' joystick functions not found)")
+            self.status.config(text=no_joy_status(self.joy))
 
     def p1_uses_changed(self):   # f1.39n: the "Player 1 uses a controller" box
         sv = self.seat_var("Player1")
@@ -2587,6 +2944,8 @@ class App(tk.Tk):
             return "Not plugged in right now", "#c00"
         auto = self.seat_value(section).lower() == "auto"
         head = ("Auto -> " if auto else "") + "%s [%s]" % (pad["name"], pad["value"])
+        if pad.get("from_file"):   # d1.8 (Linux): from the game's last session - nothing live to read here
+            return "%s   (from the last game session%s)" % (head, "" if pad["present"] else " - it was unplugged then"), "#2a7"
         xs = self.xslot_of(pad)
         if xs is not None:
             ok, mask = self.xi.read(xs)
@@ -2746,7 +3105,7 @@ class App(tk.Tk):
 
     def learn_all(self, sec, jid):   # f1.39t (the author): learn the 12 buttons one after another
         if not self.joy.dll:
-            messagebox.showwarning(APP_TITLE, "Can't read controllers this way on this PC.")
+            messagebox.showwarning(APP_TITLE, NO_LEARN_TEXT)
             return
         done = 0
         for i, (key, label) in enumerate(MAP_KEYS):
@@ -2830,6 +3189,8 @@ class App(tk.Tk):
     # ---- load / save ----
     def reload(self):
         self.ini.load()
+        if hasattr(self, "mon_canvas"):
+            self.monitors_refresh()   # d1.9: another settings file may have its own monitor list next to it (Linux)
         self._loading = True
         try:
             for (section, key), v in self.vars.items():
@@ -3130,6 +3491,7 @@ class App(tk.Tk):
                                        initialdir=os.path.dirname(self.ini.path))
         if p:
             self.ini = IniFile(p)
+            self.joy.list_path = os.path.join(os.path.dirname(os.path.abspath(p)), LIST2_NAME)   # d1.8 (Linux)
             self.path_lbl.config(text=p)
             self.show_version(p)
             self.reload()
@@ -3145,21 +3507,44 @@ class App(tk.Tk):
         self.destroy()
 
 
+def linux_steam_roots():
+    """Linux: the usual Steam install folders (native / Debian-Ubuntu package, Flatpak, Snap), those that exist."""
+    home = os.path.expanduser("~")
+    cands = [os.path.join(home, ".steam", "steam"),
+             os.path.join(home, ".local", "share", "Steam"),
+             os.path.join(home, ".steam", "debian-installation"),
+             os.path.join(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam"),   # Flatpak
+             os.path.join(home, "snap", "steam", "common", ".local", "share", "Steam")]                   # Snap
+    out, seen = [], set()
+    for c in cands:
+        if os.path.isdir(os.path.join(c, "steamapps")):
+            r = os.path.realpath(c)
+            if r not in seen:
+                seen.add(r); out.append(c)
+    return out
+
+
 def steam_game_dirs():
-    """app f1.333 (code review #8): the game's Win64 folder in every Steam library (registry + libraryfolders.vdf)."""
+    """app f1.333 (code review #8): the game's Win64 folder in every Steam library (registry + libraryfolders.vdf).
+    Linux: the Steam folders from linux_steam_roots() instead of the registry (the game runs through Proton)."""
     out = []
-    try:
-        import winreg
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
-            steam = winreg.QueryValueEx(k, "SteamPath")[0]
-    except Exception:
-        return out
-    libs = [steam]
-    try:
-        text = read_text_file(os.path.join(steam, "steamapps", "libraryfolders.vdf"))[0]
-        libs += [m.replace("\\\\", "\\") for m in re.findall(r'"path"\s+"([^"]+)"', text)]
-    except OSError:
-        pass
+    if sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
+                roots = [winreg.QueryValueEx(k, "SteamPath")[0]]
+        except Exception:
+            return out
+    else:
+        roots = linux_steam_roots()
+    libs = []
+    for steam in roots:
+        libs.append(steam)
+        try:
+            text = read_text_file(os.path.join(steam, "steamapps", "libraryfolders.vdf"))[0]
+            libs += [m.replace("\\\\", "\\") for m in re.findall(r'"path"\s+"([^"]+)"', text)]
+        except OSError:
+            pass
     for lib in libs:
         d = os.path.join(lib, "steamapps", "common", "FINAL FANTASY VII REMAKE", "End", "Binaries", "Win64")
         if d not in out:
@@ -3167,11 +3552,50 @@ def steam_game_dirs():
     return out
 
 
+def epic_game_dirs():
+    """d1.8: the game's Win64 folder in an Epic install. Windows: the Epic launcher's install manifests
+    (ProgramData\\Epic\\EpicGamesLauncher\\Data\\Manifests\\*.item, InstallLocation). Linux (the tester's report): Epic's
+    native Linux launcher (defaultInstallDir in ~/.local/share/com.epicgames.eglv2/settings/app-settings.json, default
+    ~/Games) and Heroic (~/Games/Heroic) - any folder one level down that holds End/Binaries/Win64/ff7remake_.exe."""
+    import json, glob
+    tail = os.path.join("End", "Binaries", "Win64")
+    out = []
+    def add(d):
+        if os.path.isfile(os.path.join(d, "ff7remake_.exe")) and d not in out:
+            out.append(d)
+    if sys.platform == "win32":
+        pd = os.environ.get("ProgramData", r"C:\ProgramData")
+        for m in glob.glob(os.path.join(pd, "Epic", "EpicGamesLauncher", "Data", "Manifests", "*.item")):
+            try:
+                with open(m, "r", encoding="utf-8", errors="replace") as f:
+                    loc = json.load(f).get("InstallLocation") or ""
+            except (OSError, ValueError, AttributeError):
+                continue
+            if loc:
+                add(os.path.join(loc, tail))
+        return out
+    home = os.path.expanduser("~")
+    roots = []
+    try:
+        with open(os.path.join(home, ".local", "share", "com.epicgames.eglv2", "settings", "app-settings.json"),
+                  "r", encoding="utf-8", errors="replace") as f:
+            d = json.load(f).get("defaultInstallDir")
+        if d:
+            roots.append(os.path.expanduser(d))
+    except (OSError, ValueError, AttributeError):
+        pass
+    roots += [os.path.join(home, "Games"), os.path.join(home, "Games", "Heroic")]
+    for r in roots:
+        for exe in sorted(glob.glob(os.path.join(r, "*", "End", "Binaries", "Win64", "ff7remake_.exe"))):
+            add(os.path.dirname(exe))
+    return out
+
+
 def find_ini():
     here = os.path.dirname(os.path.abspath(sys.argv[0]))
     dirs = [here]
     if not os.path.isfile(os.path.join(here, INI_NAME)):
-        dirs += steam_game_dirs()
+        dirs += steam_game_dirs() + epic_game_dirs()
     for d in dirs:
         p = os.path.join(d, INI_NAME)
         if os.path.isfile(p):
