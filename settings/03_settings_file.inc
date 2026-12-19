@@ -111,6 +111,7 @@ struct CoopConfig   // the shared settings (one set, g_Cfg); each player's own s
     bool  pipThirdsOn = false;   // [PictureInPicture] ThirdsLayout - EXPERIMENTAL, off by default: Side=Thirds allowed
     bool  monSpanTest = false;   // [PictureInPicture] MultiMonitor (EXPERIMENTAL, off by default; f1.285 test name MonitorSpanTest still read): the split screen over every monitor
     int   monP1 = 0;             // [PictureInPicture] MonitorPlayer1 - 0 Main (Windows main monitor), 1 Left, 2 Middle, 3 Right
+    wchar_t monDev[3][32] = {};  // d1.9 [PictureInPicture] MonitorPlayer1 / 2 / 3 = a monitor's Windows name ("\\.\DISPLAY2", picked in the settings app); empty = Main/Left/Middle/Right (player 1) or Auto (2 / 3)
     int   monShare = 0;          // [PictureInPicture] MonitorShare - two monitors, players 2 + 3: 0 Columns (side by side), 1 Rows
     bool  monOneScreen = false;  // f1.311 [PictureInPicture] MultiMonitorAsOneScreen - test: the spanned monitors = one wide screen (thirds / halves of the whole)
     int   menuTiltFix = 1;       // [PictureInPicture] MenuTiltFix (not in the app): 1 = f1.320 tilted menus centred on where they're DRAWN (moved menus), 0 = game's own, 2 = f1.318 research hook
@@ -748,6 +749,13 @@ static void ReadPictureInPicture(CoopConfig& c)
             wchar_t mt[32];
             IniStr(L"PictureInPicture", L"MonitorPlayer1", mt, 32);
             c.monP1 = !_wcsicmp(mt, L"Left") ? 1 : !_wcsicmp(mt, L"Middle") ? 2 : !_wcsicmp(mt, L"Right") ? 3 : 0;
+            for (int p = 0; p < 3; ++p)
+            {   // d1.9: a monitor picked by its Windows name (starts with "\\.\")
+                wchar_t key[24]; swprintf(key, 24, L"MonitorPlayer%d", p + 1);
+                IniStr(L"PictureInPicture", key, mt, 32);
+                c.monDev[p][0] = 0;
+                if (mt[0] == L'\\' && mt[1] == L'\\') { wcsncpy(c.monDev[p], mt, 31); c.monDev[p][31] = 0; }
+            }
             IniStr(L"PictureInPicture", L"MonitorShare", mt, 32);
             c.monShare = !_wcsicmp(mt, L"Rows") ? 1 : 0;
             c.monFade = IniInt(L"PictureInPicture", L"MonitorFade", 1) != 0;
@@ -755,8 +763,9 @@ static void ReadPictureInPicture(CoopConfig& c)
             c.monNoPanini = IniInt(L"PictureInPicture", L"MonitorNoPanini", 1) != 0;
             c.monOneScreen = IniInt(L"PictureInPicture", L"MultiMonitorAsOneScreen", 0) != 0;
         }
-        if (c.monSpanTest) CoopLog("SETTINGS: EXPERIMENTAL - multiple monitors on (MultiMonitor=1): player 1's monitor %s, two monitors with players 2 + 3 %s, fade %s, HUD map %d",
-            c.monP1 == 1 ? "Left" : c.monP1 == 2 ? "Middle" : c.monP1 == 3 ? "Right" : "Main (Windows main monitor)", c.monShare ? "Rows" : "Columns", c.monFade ? "on" : "off", c.monHudMap);
+        if (c.monSpanTest) CoopLog("SETTINGS: EXPERIMENTAL - multiple monitors on (MultiMonitor=1): player 1's monitor %ls, player 2's %ls, player 3's %ls, two players on one monitor %s, fade %s, HUD map %d",
+            c.monDev[0][0] ? c.monDev[0] : c.monP1 == 1 ? L"Left" : c.monP1 == 2 ? L"Middle" : c.monP1 == 3 ? L"Right" : L"Main (Windows main monitor)",
+            c.monDev[1][0] ? c.monDev[1] : L"Auto", c.monDev[2][0] ? c.monDev[2] : L"Auto", c.monShare ? "Rows" : "Columns", c.monFade ? "on" : "off", c.monHudMap);
         IniHotkey(L"PictureInPicture", L"ToggleKey", &c.pipVk, &c.pipCtrl, &c.pipShift, &c.pipAlt);
         IniHotkey(L"PictureInPicture", L"LayoutKey", &c.layVk, &c.layCtrl, &c.layShift, &c.layAlt, true);
         IniStr(L"PictureInPicture", L"Show", t, 128);
