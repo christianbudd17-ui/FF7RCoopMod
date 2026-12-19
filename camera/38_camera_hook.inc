@@ -14,6 +14,11 @@ static void LensClear(unsigned char* pcm)  // lens not used this frame -> make s
     if (pcm && g_LensOff > 0 && Readable(pcm + 0x400 + g_LensOff, 8)) { float* xy = (float*)(pcm + 0x400 + g_LensOff); xy[0] = xy[1] = 0.f; }
 }
 static float g_LensSign = 1.f;
+// d1.9: the up-down offset (monitors of different heights) - ndc.y (up) = y*b/z - offset.y, so the picture's centre goes to
+// screen y (down) = axisY with offset.y = +axisY; checked by the same self-check (mirrored = flipped)
+static float g_LensSignY = 1.f;
+static float g_LensChkAxisY = 0.f;
+static float SplitP1AxisY();   // pip_hud/30
 static int g_LensChecks = 0;               // 100 = checked OK
 static bool g_LensChkArm = false, g_LensChkOn = false;
 static float g_LensChkAxis = 0.f, g_LensChkWant = 0.f, g_LensChkPt[3];
@@ -49,7 +54,7 @@ static bool GrabShotIntoP1Part(unsigned char* pcm, float fov, float aspect)
     if (!g_Cfg.camSplitLens || !LensResolve() || !Readable(pcm + 0x400 + g_LensOff, 8)) return false;
     float axis = SplitP1Axis();   // (f1.290: from the monitors layout too)
     float* lensXY = (float*)(pcm + 0x400 + g_LensOff);
-    lensXY[0] = -axis * g_LensSign; lensXY[1] = 0.f;
+    lensXY[0] = -axis * g_LensSign; lensXY[1] = SplitP1AxisY() * g_LensSignY;   // d1.9: up / down too
     g_LensSet = true;
     if (!logged) { logged = true; CoopLog("CAMERA: far-away game shot in a battle (grab) - its centre moved into player 1's part with the off-centre lens"); }
     return true;
@@ -62,6 +67,16 @@ static void LensSelfCheck(void* canvas)   // HUD draw (pip_hud/37), the same fra
     if (clipX < 200.f) return;
     float s[3]; if (!CanvasProject(canvas, g_LensChkPt, s)) return;
     float ndc = s[0] / clipX * 2.f - 1.f;
+    {   // d1.9: up / down (only when player 1's part is off the middle up or down - monitors of different heights)
+        float clipY = *(float*)((unsigned char*)canvas + OFF_CANVAS_CLIPY), wy = g_LensChkAxisY;
+        if (clipY > 100.f && fabsf(wy) > 0.05f)
+        {
+            float ndcY = s[1] / clipY * 2.f - 1.f;
+            if (fabsf(ndcY - wy) < 0.12f) { static int ok = 0; if (ok < 2) { ++ok; CoopLog("CAMERA LENS: up-down check OK - straight ahead at %.2f down the screen (player 1's part centre %.2f)", ndcY, wy); } }
+            else if (fabsf(ndcY + wy) < 0.12f) { g_LensSignY = -g_LensSignY; CoopLog("CAMERA LENS: up-down landed at %.2f, mirrored (want %.2f) - up-down direction flipped", ndcY, wy); }
+            else CoopLog("CAMERA LENS: up-down check - straight ahead at %.2f down the screen, want %.2f", ndcY, wy);
+        }
+    }
     ++g_LensChecks;
     if (fabsf(ndc - g_LensChkWant) < 0.12f) { CoopLog("CAMERA LENS: check OK - straight ahead lands at %.2f across the screen (player 1's part centre %.2f)", ndc, g_LensChkWant); g_LensChecks = 100; }
     else if (fabsf(ndc + g_LensChkWant) < 0.12f) { g_LensSign = -g_LensSign; CoopLog("CAMERA LENS: straight ahead landed at %.2f, mirrored (want %.2f) - lens direction flipped", ndc, g_LensChkWant); }
@@ -79,8 +94,9 @@ static void MonSoloLens(unsigned char* pcm)
 {
     if (g_MonMode != 3 || g_MonPend || !pcm || !LensResolve() || g_LensOff <= 0 || !Readable(pcm + 0x400 + g_LensOff, 8)) return;
     float axis = (g_MonRegF[0][0] + g_MonRegF[0][2] * 0.5f) * 2.f - 1.f;
+    float axisY = g_MonRegF[0][3] > 0.05f ? (g_MonRegF[0][1] + g_MonRegF[0][3] * 0.5f) * 2.f - 1.f : 0.f;   // d1.9
     float* xy = (float*)(pcm + 0x400 + g_LensOff);
-    xy[0] = -axis * g_LensSign; xy[1] = 0.f; g_LensSet = true;
+    xy[0] = -axis * g_LensSign; xy[1] = axisY * g_LensSignY; g_LensSet = true;
     static int logs = 0; if (logs < 3) { ++logs; CoopLog("MONITORS: player 1's view onto their monitor (lens %.2f) - the window stays over all monitors", xy[0]); }
 }
 // f1.309 (the author: "We had a brightness correction for split screen. Is that still in effect? It seems like the right
@@ -558,8 +574,9 @@ static void Hook_UpdateCamera_Impl(void* pcmv, float dt)
                     // 1's part then spans atan(share * tan(half FOV)) each side of its centre - symmetric, no edge squeeze.
                     float axis = SplitP1Axis();   // the middle of player 1's part, screen x in NDC (-1 left .. 1 right) (f1.290: from the monitors layout too)
                     float* lensXY = (float*)(pcm + 0x400 + g_LensOff);
-                    lensXY[0] = -axis * g_LensSign * sw; lensXY[1] = 0.f; lensUsed = true;
-                    if (sw > 0.99f && g_LensChecks < 3) { static ULONGLONG nextChk = 0; ULONGLONG nc = GetTickCount64(); if (nc >= nextChk) { nextChk = nc + 1500; g_LensChkArm = true; g_LensChkAxis = axis; } }
+                    float axisY = SplitP1AxisY();   // d1.9: up / down too (monitors of different heights)
+                    lensXY[0] = -axis * g_LensSign * sw; lensXY[1] = axisY * g_LensSignY * sw; lensUsed = true;
+                    if (sw > 0.99f && g_LensChecks < 3) { static ULONGLONG nextChk = 0; ULONGLONG nc = GetTickCount64(); if (nc >= nextChk) { nextChk = nc + 1500; g_LensChkArm = true; g_LensChkAxis = axis; g_LensChkAxisY = axisY; } }
                     float base = SplitAimYaw(g_SplitAimLens, true, pcm, p1, loc, rot[1], fov, off, split, sw, dt, th);
                     rot[1] += AngleDiff(base, rot[1]) * sw;
                 }
