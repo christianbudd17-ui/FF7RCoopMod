@@ -84,15 +84,19 @@ jobs:
           ZIP="$DIR.zip"
 
           # layout (2026-12-10): README.txt on top; "Copy into game folder" = everything a player copies next to
-          # ff7remake_.exe; "Extras" = not needed to play (license, checksums, the settings app as a Python script)
+          # ff7remake_.exe; "Extras" = not needed to play (license, checksums, the settings app as a Python script);
+          # "Linux" (d1.8) = everything Linux / Steam Deck players need on top (installer, settings app launcher + script, quick start)
           S="stage/$DIR"
           C="$S/Copy into game folder"
           X="$S/Extras"
-          mkdir -p "$C" "$X" dist
+          L="$S/Linux"
+          mkdir -p "$C" "$X" "$L" dist
           cp built/xinput1_3.dll built/FF7RCoopMod_Settings.exe "$C/"
           cp -r release/FF7RCoopMod_Profiles "$C/"
           cp README_RELEASE_DRAFT.txt "$S/README.txt"
           cp LICENSE.txt FF7RCoopMod_Settings.pyw "$X/"
+          cp tools/install_linux.sh tools/FF7RCoopMod_Settings.sh FF7RCoopMod_Settings.pyw "$L/"
+          cp tools/README_LINUX.txt "$L/README_LINUX.txt"
           {
             echo "FF7RCoopMod $NAME - build $BUILD"
             echo "Built by GitHub Actions from https://github.com/$GITHUB_REPOSITORY commit $GITHUB_SHA"
