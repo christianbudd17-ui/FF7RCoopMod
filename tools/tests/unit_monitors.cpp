@@ -3,6 +3,10 @@
 // (plain g++ works too - the function is pure maths)
 #define COOP_UNIT_TEST 1
 #include <cstdio>
+#include <cwchar>
+#ifndef _WIN32
+#define _wcsicmp wcscasecmp   // plain g++ on Linux
+#endif
 #include "../../pip_hud/30c_monitors.inc"
 static int fails = 0;
 static void Exp(const char* what, float r[4], float x, float y, float w, float h)
@@ -57,6 +61,46 @@ int main()
         MonRect m[2] = {{0, 0, 2560, 1440, true}, {2560, 0, 1920, 1080, false}};
         MonitorRegions(m, 2, 0, 0, 4480, 1440, 4480, 1440, 0, true, false, o);
         Exp("7 P1", o[0], 0, 0, 2560, 1440); Exp("7 P2", o[1], 2560, 0, 1920, 1080);
+    }
+    {   // 8 (d1.9, the reported setup): an ultrawide 3440x1440 main in the middle, a 1080p monitor each side, bottoms lined up
+        // (side monitors 360 lower). The window covers the box around all three: -1920,0 7280x1440.
+        MonRect m[3] = {{0, 0, 3440, 1440, true}, {-1920, 360, 1920, 1080, false}, {3440, 360, 1920, 1080, false}};
+        int u = MonitorRegions(m, 3, -1920, 0, 7280, 1440, 7280, 1440, 0, true, true, o);
+        if (u != 3) { ++fails; printf("FAIL 8 used %d\n", u); }
+        Exp("8 P1 ultrawide", o[0], 1920, 0, 3440, 1440); Exp("8 P2 left", o[1], 0, 360, 1920, 1080); Exp("8 P3 right", o[2], 5360, 360, 1920, 1080);
+        int a[3] = {-1, 2, 1};   // picked: player 2 right, player 3 left
+        MonitorRegions(m, 3, -1920, 0, 7280, 1440, 7280, 1440, 0, true, true, o, a);
+        Exp("8 P2 picked right", o[1], 5360, 360, 1920, 1080); Exp("8 P3 picked left", o[2], 0, 360, 1920, 1080);
+        int b[3] = {1, -1, -1};   // player 1 on the left 1080p monitor, 2 / 3 Auto
+        MonitorRegions(m, 3, -1920, 0, 7280, 1440, 7280, 1440, 0, true, true, o, b);
+        Exp("8 P1 picked left", o[0], 0, 360, 1920, 1080); Exp("8 P2 auto = ultrawide", o[1], 1920, 0, 3440, 1440); Exp("8 P3 auto = right", o[2], 5360, 360, 1920, 1080);
+        int c[3] = {-1, 1, 1};   // players 2 and 3 both picked the left monitor -> they share it (rows)
+        MonitorRegions(m, 3, -1920, 0, 7280, 1440, 7280, 1440, 1, true, true, o, c);
+        Exp("8 P2 share top", o[1], 0, 360, 1920, 540); Exp("8 P3 share bottom", o[2], 0, 900, 1920, 540);
+        MonitorRegions(m, 3, -1920, 0, 7280, 1440, 7280, 1440, 1, false, true, o, c);   // only player 3 in: the whole monitor
+        Exp("8 P3 alone on shared pick", o[2], 0, 360, 1920, 1080); Exp("8 P2 off", o[1], 0, 0, 0, 0);
+        int d[3] = {-1, 0, 7};   // player 2 picked player 1's monitor, player 3 a monitor not connected -> both Auto
+        MonitorRegions(m, 3, -1920, 0, 7280, 1440, 7280, 1440, 0, true, true, o, d);
+        Exp("8 P2 bad pick -> auto left", o[1], 0, 360, 1920, 1080); Exp("8 P3 bad pick -> auto right", o[2], 5360, 360, 1920, 1080);
+    }
+    {   // 9: stacked - a 1080p monitor above the main one
+        MonRect m[2] = {{0, 0, 1920, 1080, true}, {0, -1080, 1920, 1080, false}};
+        MonitorRegions(m, 2, 0, -1080, 1920, 2160, 1920, 2160, 0, true, true, o);
+        Exp("9 P1 bottom", o[0], 0, 1080, 1920, 1080); Exp("9 P2 top left half", o[1], 0, 0, 960, 1080); Exp("9 P3 top right half", o[2], 960, 0, 960, 1080);
+    }
+    {   // 10: four monitors, players 2 / 3 Auto - the fourth stays empty (black cover); a pick for player 3 on the fourth
+        MonRect m[4] = {{0, 0, 1920, 1080, true}, {1920, 0, 1920, 1080, false}, {3840, 0, 1920, 1080, false}, {5760, 0, 1920, 1080, false}};
+        int u = MonitorRegions(m, 4, 0, 0, 7680, 1080, 7680, 1080, 0, true, true, o);
+        if (u != 4) { ++fails; printf("FAIL 10 used %d\n", u); }
+        Exp("10 P2", o[1], 1920, 0, 1920, 1080); Exp("10 P3", o[2], 3840, 0, 1920, 1080);
+        int a[3] = {-1, -1, 3};
+        MonitorRegions(m, 4, 0, 0, 7680, 1080, 7680, 1080, 0, true, true, o, a);
+        Exp("10 P2 auto", o[1], 1920, 0, 1920, 1080); Exp("10 P3 picked 4th", o[2], 5760, 0, 1920, 1080);
+    }
+    {   // 11: monitor names (MonitorByName)
+        MonRect m[2] = {{0, 0, 1920, 1080, true, L"\\\\.\\DISPLAY1"}, {1920, 0, 1920, 1080, false, L"\\\\.\\DISPLAY2"}};
+        if (MonitorByName(m, 2, L"\\\\.\\display2") != 1 || MonitorByName(m, 2, L"\\\\.\\DISPLAY3") != -1 || MonitorByName(m, 2, L"") != -1)
+        { ++fails; printf("FAIL 11 MonitorByName\n"); }
     }
     printf(fails ? "%d FAILED\n" : "ALL OK\n", fails);
     return fails != 0;
