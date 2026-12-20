@@ -40,12 +40,14 @@ static LRESULT CALLBACK MonCoverProc(HWND h, UINT m, WPARAM w, LPARAM l)
 static bool MonOneScreen()
 {
     if (!g_Cfg.monSpanTest) return false;   // f1.328 (code review #10): the wide-screen test box alone does nothing
+    if (g_Cfg.monUltra) return true;        // d1.11: Ultrawide - one wide monitor, whatever else is connected
     if (g_Cfg.monOneScreen) return true;
     if (g_MonN == 1 && g_MonM[0].h > 0 && (float)g_MonM[0].w / (float)g_MonM[0].h > 2.2f) return true;
     return false;
 }
 static bool MonCoverWanted(int i)
 {
+    if (g_Cfg.monUltra) return false;   // d1.11: Ultrawide - the other monitors are never touched
     if (MonOneScreen() && g_MonMode != 1 && g_MonPend != 1) return false;   // f1.311: one wide screen - nothing to black out (menus on one monitor still do)
     if (i == g_MonP1) return false;
     {   // d1.9: a monitor no player uses and the game window doesn't reach (a 4th monitor) is left alone - never blacked out
@@ -110,6 +112,11 @@ static void MonRefresh()
     int mid = mainI;
     if (g_MonN >= 3) { for (int i = 0; i < g_MonN; ++i) if (i != left && i != right) { mid = i; break; } }
     int p1 = g_Cfg.monP1 == 1 ? left : g_Cfg.monP1 == 3 ? right : g_Cfg.monP1 == 2 ? mid : mainI;
+    if (g_Cfg.monUltra && g_Cfg.monP1 == 0)
+    {   // d1.11: Ultrawide with no monitor picked = the Windows main if it's wide, else the first monitor wider than 2.2:1
+        auto Wide = [](const MonRect& m) { return m.h > 0 && (float)m.w / (float)m.h > 2.2f; };
+        if (!Wide(g_MonM[mainI])) for (int i = 0; i < g_MonN; ++i) if (Wide(g_MonM[i])) { p1 = i; break; }
+    }
     {   // d1.9: a monitor picked by its Windows name in the settings app (not connected now = the choice above)
         int byName = MonitorByName(g_MonM, g_MonN, g_Cfg.monDev[0]);
         if (byName >= 0) p1 = byName;
@@ -127,11 +134,12 @@ static void MonRefresh()
     int asg[3] = {p1, MonitorByName(g_MonM, g_MonN, g_Cfg.monDev[1]), MonitorByName(g_MonM, g_MonN, g_Cfg.monDev[2])};
     int sp[4]; int usedN = MonitorSpanUsed(g_MonM, g_MonN, asg, g_Cfg.monShare, sp);
     RECT nr = {sp[0], sp[1], sp[2], sp[3]};
+    if (g_Cfg.monUltra) { nr = g_MonP1R; usedN = 1; }   // d1.11: Ultrawide - the window stays on that one monitor
     if (nr.left != g_MonSpanR.left || nr.top != g_MonSpanR.top || nr.right != g_MonSpanR.right || nr.bottom != g_MonSpanR.bottom)
     {
         static int sl = 0;
-        if (sl < 10) { ++sl; CoopLog("MONITORS: the game window will span %ld,%ld %ldx%ld = the %d monitor(s) the players use (of %d connected)",
-            nr.left, nr.top, nr.right - nr.left, nr.bottom - nr.top, usedN, g_MonN); }
+        if (sl < 10) { ++sl; CoopLog("MONITORS: the game window will span %ld,%ld %ldx%ld = the %d monitor(s) the players use (of %d connected)%s",
+            nr.left, nr.top, nr.right - nr.left, nr.bottom - nr.top, usedN, g_MonN, g_Cfg.monUltra ? " - Ultrawide: one wide monitor" : ""); }
     }
     g_MonSpanR = nr;
 }
@@ -855,7 +863,7 @@ static void MonitorSwitchTick()   // every frame (core/27), game thread
     // machinery with halves / thirds as the parts (the HUD drawn into player 1's part, 16:9, by the draw hook); several
     // monitors (the test) - menus on one monitor as usual; one ultrawide monitor - menus on the whole screen (mode 3: the
     // HUD 16:9 in its middle), never a resolution switch
-    if (MonOneScreen() && g_MonN == 1) want = split ? 2 : 3;
+    if (MonOneScreen() && (g_MonN == 1 || g_Cfg.monUltra)) want = split ? 2 : 3;   // d1.11: Ultrawide with other monitors connected too
     if (want != g_MonWant) { g_MonWant = want; g_MonWantSince = now; }
     if (!g_MonPend && g_MonMode >= 2 && g_MonWant >= 2 && g_MonWant != g_MonMode)
     {   // 2 <-> 3: both over all monitors - nothing to resize, just the covers / the lens / the HUD part
