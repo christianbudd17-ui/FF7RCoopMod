@@ -113,6 +113,7 @@ struct CoopConfig   // the shared settings (one set, g_Cfg); each player's own s
     int   monP1 = 0;             // [PictureInPicture] MonitorPlayer1 - 0 Main (Windows main monitor), 1 Left, 2 Middle, 3 Right
     wchar_t monDev[3][32] = {};  // d1.9 [PictureInPicture] MonitorPlayer1 / 2 / 3 = a monitor's Windows name ("\\.\DISPLAY2", picked in the settings app); empty = Main/Left/Middle/Right (player 1) or Auto (2 / 3)
     int   monShare = 0;          // [PictureInPicture] MonitorShare - two monitors, players 2 + 3: 0 Columns (side by side), 1 Rows
+    bool  monUltra = false;      // d1.11 [PictureInPicture] Ultrawide - one wide monitor shared by everyone (halves / thirds), the other monitors left alone; separate from MultiMonitor (the author: "We need to separate widescreen from multiple monitors")
     bool  monOneScreen = false;  // f1.311 [PictureInPicture] MultiMonitorAsOneScreen - test: the spanned monitors = one wide screen (thirds / halves of the whole)
     int   menuTiltFix = 1;       // [PictureInPicture] MenuTiltFix (not in the app): 1 = f1.320 tilted menus centred on where they're DRAWN (moved menus), 0 = game's own, 2 = f1.318 research hook
     bool  monNoPanini = true;    // f1.306 [PictureInPicture] MonitorNoPanini (research, not in the app): r.Upscale.Panini.D 0 while spanning
@@ -762,7 +763,16 @@ static void ReadPictureInPicture(CoopConfig& c)
             c.monHudMap = IniInt(L"PictureInPicture", L"MonitorHudMap", 1);
             c.monNoPanini = IniInt(L"PictureInPicture", L"MonitorNoPanini", 1) != 0;
             c.monOneScreen = IniInt(L"PictureInPicture", L"MultiMonitorAsOneScreen", 0) != 0;
+            c.monUltra = IniInt(L"PictureInPicture", L"Ultrawide", 0) != 0;   // d1.11
         }
+        if (c.monUltra)
+        {   // d1.11: the ultrawide mode runs on the monitors machinery (pip_hud/31b) but on ONE monitor; it wins over MultiMonitor
+            if (c.monSpanTest) CoopLog("SETTINGS: Ultrawide=1 and MultiMonitor=1 - Ultrawide wins (one wide monitor)");
+            c.monSpanTest = true; c.monOneScreen = false;
+            CoopLog("SETTINGS: EXPERIMENTAL - ultrawide on (Ultrawide=1): everyone on %ls, halves / thirds; other monitors left alone",
+                c.monDev[0][0] ? c.monDev[0] : c.monP1 == 1 ? L"the left-most monitor" : c.monP1 == 2 ? L"the middle monitor" : c.monP1 == 3 ? L"the right-most monitor" : L"the first monitor wider than 2.2:1 (else the Windows main)");
+        }
+        else
         if (c.monSpanTest) CoopLog("SETTINGS: EXPERIMENTAL - multiple monitors on (MultiMonitor=1): player 1's monitor %ls, player 2's %ls, player 3's %ls, two players on one monitor %s, fade %s, HUD map %d",
             c.monDev[0][0] ? c.monDev[0] : c.monP1 == 1 ? L"Left" : c.monP1 == 2 ? L"Middle" : c.monP1 == 3 ? L"Right" : L"Main (Windows main monitor)",
             c.monDev[1][0] ? c.monDev[1] : L"Auto", c.monDev[2][0] ? c.monDev[2] : L"Auto", c.monShare ? "Rows" : "Columns", c.monFade ? "on" : "off", c.monHudMap);
