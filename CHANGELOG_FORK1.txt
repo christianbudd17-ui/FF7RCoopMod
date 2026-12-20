@@ -1,5 +1,18 @@
 fork1 changelog (newest first). Base: v19.8 (stable, md5 7cd44b01cad22c95a9fbd877469fa9d2).
 
+d1.11 (2026-12-19) - ULTRAWIDE SEPARATE FROM MULTIPLE MONITORS. The author: "We need to separate widescreen from multiple
+  monitors" (his dad: an ultrawide + three regular monitors; the wide-screen mode only ran with ONE monitor connected).
+  - [PictureInPicture] Ultrawide=1 (new): everyone on one wide monitor (halves / thirds, player 1 left), whatever else is
+    connected - the window stays on that monitor, the others are never blacked out. The monitor = MonitorPlayer1 (a pick,
+    Left / Middle / Right), or Auto (Main): the Windows main if it's wider than 2.2:1, else the first monitor that is.
+    Runs on the monitors machinery (31b: MonOneScreen true, g_MonSpanR = that monitor, no resolution switching like a lone
+    ultrawide). Ultrawide=1 + MultiMonitor=1 = Ultrawide wins (logged).
+  - Settings app d1.11: "Screen setup" drop-down (Normal / Ultrawide - everyone on one wide monitor / Multiple monitors - each
+    player on their own monitor) instead of the "Multiple monitors / ultrawide" box; writes Ultrawide + MultiMonitor. The
+    Monitors box follows it (Ultrawide: P1 | P2 | P3 on the wide monitor, "Ultrawide monitor" pick, P2 / P3 picks greyed;
+    Normal: picks greyed). Texts / README updated.
+  - Unchanged: MultiMonitor=1 alone (d1.10), and one lone ultrawide with MultiMonitor=1 (still works as before).
+
 d1.10 (2026-12-19) - the window spans only the monitors players use. The author: "There is never a reason to render 4
   monitors, since the game only supports 3 players at maximum". Was (f1.290 - d1.9): the game window covered EVERY monitor
   (an unused 4th was rendered, then covered black).

@@ -1,6 +1,6 @@
 ﻿FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD
 =====================================================
-Version: 1.11 beta                  Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
+Version: 1.12 beta                  Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
 Created by Christian Budd
 
 
@@ -11,6 +11,12 @@ Welcome to the Final Fantasy VII Remake Co-op mod!
 
 Have fun!
 
+
+WHAT'S NEW IN 1.12 BETA
+-----------------------
+- Ultrawide is its own choice now (settings app > Split screen > Experimental > "Screen setup": Normal / Ultrawide /
+  Multiple monitors), so everyone can share one wide monitor while other monitors stay connected.
+- Multiple monitors: the game window covers only the players' monitors (at most three) - any other monitor is left alone.
 
 WHAT'S NEW IN 1.11 BETA
 -----------------------
@@ -320,7 +326,7 @@ NOTE: If not using the settings app, then editing can be done in the FF7RCoopMod
   plainer by themselves when the frame rate drops below a target), panel / menu sizes.
 - Troubleshooting tab: an on-screen clock and frame-rate counter, split-screen windows for AI-played
   characters (testing), and "Allow Thirds on a normal monitor" (three narrow columns on a 16:9 screen).
-- Split screen tab, "Experimental" box: "Multiple monitors / ultrawide" (see MULTIPLE MONITORS AND ULTRAWIDE below).
+- Split screen tab, "Experimental" box: "Screen setup" - Ultrawide / Multiple monitors (see MULTIPLE MONITORS AND ULTRAWIDE below).
 - General tab, "Players 2 / 3 outside battle": how long they stay where they stop (see MOVING OUTSIDE BATTLE below).
 
 
@@ -348,18 +354,20 @@ shared inventory. Doors, ladders, levers, people and story spots stay player 1's
 
 MULTIPLE MONITORS AND ULTRAWIDE (EXPERIMENTAL)
 ----------------------------------------------
-Settings app > Split screen > Experimental: tick "Multiple monitors / ultrawide". Set the game's own display mode to
-Borderless window. Monitors must sit side by side and have the same height.
-- Several monitors: the game window is stretched over all of them - one player per monitor. "Player 1's monitor" picks
-  which one (Main = your Windows main display); players 2 and 3 get the others from left to right. With two monitors and
-  three players, players 2 and 3 share the second monitor ("P2 / P3 on one monitor": Columns = side by side, Rows = one
-  above the other). Each player's HUD (command menu, health panel, enemy bars, reticle) shows on their own monitor.
+Settings app > Split screen > Experimental > "Screen setup": Normal, Ultrawide or Multiple monitors. Set the game's own
+display mode to Borderless window.
+- Multiple monitors: each player gets their own monitor - pick them in the Monitors box (it shows your monitors as Windows
+  has them; "Identify" puts a big number on each screen). Monitors can be different sizes and positions. The game window
+  covers only the players' monitors (at most three); any other monitor is left alone. Two players on one monitor share it
+  ("P2 / P3 on one monitor": Columns = side by side, Rows = one above the other). Each player's HUD (command menu,
+  health panel, enemy bars, reticle) shows on their own monitor.
 - Menus and the pause screen move to player 1's monitor (the others go black for a moment - a short flash when a menu
   opens or closes). Cutscenes, loading screens and walking around without the split screen show on player 1's monitor
   with the others black (no resolution change, no pause).
-- One ultrawide monitor (wider than 2.2:1, e.g. 21:9 or 32:9): the game runs at the monitor's full resolution (the mod
-  sets it - the game's own list has no ultrawide sizes) and the split screen is side by side: player 1 on the left,
-  halves with two players, thirds with three. Menus show 16:9 in the middle of the screen.
+- Ultrawide: everyone shares one wide monitor (wider than 2.2:1, e.g. 21:9 or 32:9) - works with other monitors connected
+  too (they're left alone; "Ultrawide monitor" picks it, Auto = the first wide one). The game runs at the monitor's full
+  resolution (the mod sets it - the game's own list has no ultrawide sizes) and the split screen is side by side: player 1
+  on the left, halves with two players, thirds with three. Menus show 16:9 in the middle of the screen.
 - Tested on two 1080p monitors (also as one 3840 x 1080 "wide screen" - the "Test: monitors as one wide screen" box). NOT
   tested: three monitors, a real ultrawide monitor, monitors of different sizes / refresh rates (the whole picture runs
   at one frame rate).
@@ -374,7 +382,7 @@ KNOWN ISSUES
 - A DualSense on Bluetooth with a low battery can lag (late or missing button presses). Charge
   it or use a USB cable.
 - Thirds on a normal 16:9 monitor (Troubleshooting tab) makes very narrow columns - it's meant for wide screens.
-- Multiple monitors / ultrawide (experimental): the map can reach into player 2's part in the wide-screen thirds layout;
+- Multiple monitors / Ultrawide (experimental): the map can reach into player 2's part in the wide-screen thirds layout;
   on a real ultrawide monitor the mouse may not line up with menu buttons (controller / keyboard are fine). The summon
   gauge shows with player 1's health panel only.
 - Don't run UE4SS or other mods that also use xinput1_3.dll at the same time.
