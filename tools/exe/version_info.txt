@@ -1,14 +1,14 @@
 VSVersionInfo(
-  ffi=FixedFileInfo(filevers=(1, 11, 0, 9), prodvers=(1, 11, 0, 9), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+  ffi=FixedFileInfo(filevers=(1, 12, 0, 11), prodvers=(1, 12, 0, 11), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
   kids=[
     StringFileInfo([StringTable('040904B0', [
       StringStruct('CompanyName', 'FF7R Co-op Mod'),
       StringStruct('FileDescription', 'FF7R Co-op Mod settings'),
-      StringStruct('FileVersion', '1.11 beta (app d1.9)'),
+      StringStruct('FileVersion', '1.12 beta (app d1.11)'),
       StringStruct('InternalName', 'FF7RCoopMod_Settings'),
       StringStruct('OriginalFilename', 'FF7RCoopMod_Settings.exe'),
       StringStruct('ProductName', 'FF7R Co-op Mod'),
-      StringStruct('ProductVersion', '1.11 beta')])]),
+      StringStruct('ProductVersion', '1.12 beta')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]
 )
