@@ -13,6 +13,7 @@ static bool g_InCtxKey = false;
 static bool ProcKeyReal(ProcKey_t orig, void* mgr, void* app, void* ev)
 {
     if (app) g_SlateApp = app;
+    if (!g_InCtxKey && orig == Orig_ProcKeyDown) EpicKeysSeen();   // d1.21 (input/39b)
     if (!g_FCtxOn || g_InCtxKey || g_FCtxLive == 1) return orig(mgr, app, ev);
     static int logs = 0; if (logs < 10) { ++logs; CoopLog("CTX: a real key event arrived while player %d's focus context was in - sent to player 1's", g_FCtxLive); }
     int prev = EnterCtx(1); bool r = orig(mgr, app, ev); LeaveCtx(prev); return r;
