@@ -20,6 +20,9 @@
 "WindowAutoFollowDelay=3\r\n" \
 "; 1 = up/down on the right stick inverted\r\n" \
 "InvertY=0\r\n" \
+"; 1 = the game loads its sharp textures around this player's split-screen window too, 0 = only around player 1 (uses\r\n" \
+";   less video memory)\r\n" \
+"WindowHighRes=1\r\n" \
 "; Button icons in this player's menus and palette: Auto (PlayStation icons for a PlayStation controller, else Xbox),\r\n" \
 ";   PlayStation, Xbox, or Default (original game behavior) = the icons of player 1's device for everyone\r\n" \
 "ButtonIcons=Auto\r\n" \
@@ -228,6 +231,8 @@ static const char* DEFAULT_INI =
 "; 0 = no vignette (darkened edges) in the windows - each window shows a slice of a screen-sized picture, so the\r\n"
 ";   game's vignette darkened the outer windows; 1 = keep the game's vignette\r\n"
 "WindowVignette=0\r\n"
+"; 1 = dark areas in the windows look as dark as in player 1's view, 0 = a little lighter\r\n"
+"WindowMatchPlayer1=1\r\n"
 "; Brightness of the windows' picture in exposure steps added to the game's (-3 to 3; 1 = twice as bright, 0 = the game's)\r\n"
 "WindowBrightness=0\r\n"
 "; Advanced, only if the picture looks too dark / too bright / washed out:\r\n"

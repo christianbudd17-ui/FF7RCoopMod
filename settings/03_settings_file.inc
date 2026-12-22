@@ -60,6 +60,7 @@ struct PlayerCfg : WindowCamCfg
     float moveDeadzone = 0.24f;
     int   rumble = 100;          // [PlayerN] Rumble - % strength when their character is hit (0 = off)
     bool  camInvertY = false;   // [PlayerN] InvertY (the old CameraSpeed % is gone - WindowCameraSpeed)
+    bool  winHighRes = true;    // [PlayerN] WindowHighRes (d1.13) - the game loads sharp textures around their window camera too
     DWORD bAttack = 0x4000, bDodge = 0x2000, bGuard = 0x0200, bAbility = 0x8000, bMenu = 0x1000, bLock = 0x0080;
     DWORD bMenuUp = 0x0001, bMenuDown = 0x0002, bMenuConfirm = 0x1000, bMenuBack = 0x2000;
     DWORD bMenuPrev = 0x0100 | PAD_LT, bMenuNext = 0x0200 | PAD_RT;
@@ -134,6 +135,7 @@ struct CoopConfig   // the shared settings (one set, g_Cfg); each player's own s
     float pipWallRadius = 20.f;  // [PictureInPicture] WindowWallRadius - the window cameras' wall check is a ball this big (cm); 0 = a thin line
     bool  pipTallFov = true;     // [PictureInPicture] TallWindowFov - windows narrower than 16:9 keep the 16:9 top-to-bottom angle
     bool  pipVignette = false;   // [PictureInPicture] WindowVignette - 0 = no vignette in the windows (the outer windows went dark)
+    bool  pipMatch = true;       // [PictureInPicture] WindowMatchPlayer1 (d1.15) - the windows' dark parts as dark as player 1's
     float pipBright = 0.f;       // [PictureInPicture] WindowBrightness - EV added to the windows' exposure (0 = the game's)
     wchar_t hcSkip[256] = L"EnemyStatus; BattleTarget; BattleText_Number; BattleText_ParryEffect";
     bool  aiGuardCopy = true;    // [General] AIGuardCopy: AI teammates guard when player 1 guards
@@ -442,6 +444,7 @@ static void ReadPlayerPad(PlayerCfg& c, const wchar_t* sec, int num)
     if (*t) { float d = (float)_wtof(t); if (d >= 0.f && d <= 0.9f) c.moveDeadzone = d; }
     c.rumble = ClampI(IniInt(sec, L"Rumble", 100), 0, 200);
     c.camInvertY = IniInt(sec, L"InvertY", 0) != 0;
+    c.winHighRes = IniInt(sec, L"WindowHighRes", 1) != 0;
     IniPad(sec, L"Attack", &c.bAttack);
     IniPad(sec, L"Dodge", &c.bDodge);
     IniPad(sec, L"Guard", &c.bGuard);
@@ -846,6 +849,7 @@ static void ReadPictureInPicture(CoopConfig& c)
         }   // CAMWALL: the game's camera walls
         c.pipVignette = IniInt(L"PictureInPicture", L"WindowVignette", 0) != 0;
         PF(L"WindowBrightness", &c.pipBright, -3.f, 3.f);
+        c.pipMatch = IniInt(L"PictureInPicture", L"WindowMatchPlayer1", 1) != 0;
         CoopLog("SETTINGS: windows - tall windows keep the 16:9 height angle %s (TallWindowFov), vignette %s (WindowVignette), brightness %+.1f EV (WindowBrightness)",
             c.pipTallFov ? "on" : "off", c.pipVignette ? "the game's" : "off", c.pipBright);
         CoopLog("SETTINGS: window HUD - the game's own, full size (always since f1.56), picture %d%% of the screen", c.pipFullPct);
