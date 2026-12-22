@@ -48,6 +48,7 @@ static void Dump(const char* who, const CoopConfig& c, const PlayerCfg& p)   // 
     PI(who, "pipForAI", c.pipForAI);
     PI(who, "pipVignette", c.pipVignette);
     PF(who, "pipBright", c.pipBright);
+    PI(who, "pipMatch", c.pipMatch);
 #ifndef NO_HCSKIP
     PW(who, "hcSkip", c.hcSkip);
 #endif
@@ -132,6 +133,7 @@ static void Dump(const char* who, const CoopConfig& c, const PlayerCfg& p)   // 
     PF(who, "moveDeadzone", p.moveDeadzone);
     PI(who, "rumble", p.rumble);
     PI(who, "camInvertY", p.camInvertY);
+    PI(who, "winHighRes", p.winHighRes);
     PI(who, "buttonIcons", p.buttonIcons);
     PI(who, "targetLog", c.targetLog);
     PI(who, "pipDyn", c.pipDyn);

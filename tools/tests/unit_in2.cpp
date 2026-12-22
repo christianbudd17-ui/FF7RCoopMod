@@ -55,6 +55,18 @@ int main()
     { DWORD t = GetTickCount(); g_d[a].edgeBtn = 0x2000; g_d[a].edgeT = t; g_xEdgeBtn[0] = 0x2000; g_xEdgeT[0] = t + 5; }
     MatchXInput();   // one matching press is enough for the only pair
     assert(g_d[a].pub.xinputSlot == 0);
+    {   // d1.11L2: under Wine the only pair (one free XInput-family pad + one free connected slot) is tied WITHOUT a press
+        // once it has stayed the same for 1 s; on Windows it still waits for a press
+        HMODULE nt = GetModuleHandleA("ntdll.dll"); bool wine = nt && GetProcAddress(nt, "wine_get_version");
+        int c = NewDev("\\\\?\\hid#vid_046d&pid_c21d&ig_00#3"); g_d[c].pub.present = true; g_d[c].pub.apis = API_DINPUT; SetIdentity(g_d[c], 0, 0, "pad c");
+        g_xConn[2] = true;
+        MatchXInput(); assert(g_d[c].pub.xinputSlot == -1);   // just appeared: not yet
+        Sleep(400); MatchXInput(); assert(g_d[c].pub.xinputSlot == -1);   // 0.4 s: not yet
+        Sleep(800); MatchXInput();
+        printf("Wine %d: pad c slot %d after 1.2 s without a press\n", (int)wine, g_d[c].pub.xinputSlot);
+        assert(g_d[c].pub.xinputSlot == (wine ? 2 : -1));
+        assert(g_d[a].pub.xinputSlot == 0 && g_d[b].pub.xinputSlot == 1);   // the tied ones stay as they were
+    }
     // f1.11: gamepad or not
     assert(LooksLikeGamepad(true, false, 4, 0x14, 0, 0));          // Xbox family
     assert(LooksLikeGamepad(false, true, 5, 0, 0, 0));             // PlayStation
