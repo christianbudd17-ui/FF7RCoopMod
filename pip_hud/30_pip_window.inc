@@ -620,6 +620,35 @@ static void PipKeysTick()
     if (g_PipModeRt < 0) g_PipModeRt = g_Cfg.pipShow == 2 ? 2 : 0;
     PollPipToggleKey();
 }
+// HIGH-RES TEXTURES IN THE WINDOWS (d1.13, 2026-12-21). The author: "I have a feeling the mod doesn't see P2 and P3 as the
+// "main" characters in their window so it is calling for different LOD's?" - for TEXTURES, yes: the game loads the sharp
+// versions around the places its texture streaming knows about. The only camera that reports itself is the viewport's
+// (AddViewInformation 0x2EC1540, called from the viewport's Draw 0x2F65CE0) = player 1's. A window camera never does, so what
+// only players 2 / 3 are close to kept the versions meant for player 1's distance.
+// PlayerController.ClientAddTextureStreamingLoc(InLoc, Duration, bOverrideLocation) adds one more place (0x2EC17E0, also used
+// by the game's own cutscenes). Called once a frame per showing window with the window camera's position; Duration 0 = until
+// the next streaming update, bOverrideLocation 0 = player 1's own view still counts. By name - no addresses, Steam and Epic.
+// [Player2] / [Player3] WindowHighRes=1 (default); live with F6.
+static void PipStreamTextures(void* pc)
+{
+    static int state = 0, oL = -1, oD = -1, oO = -1; static void* fn = nullptr;
+    static int lastOn[4] = {-1, -1, -1, -1};
+    int pn = g_Player->num & 3, on = g_Player->cfg->winHighRes ? 1 : 0;
+    if (state == 0)
+    {
+        state = -1;
+        fn = pc ? FindFunc(pc, "ClientAddTextureStreamingLoc") : nullptr;
+        if (fn) { oL = ParamOff(fn, "InLoc"); oD = ParamOff(fn, "Duration"); oO = ParamOff(fn, "bOverrideLocation"); }
+        if (fn && oL >= 0 && oD >= 0 && oO >= 0 && ParmsSize(fn) <= 64) state = 1;
+        CoopLog("HIGHRES: the game's texture-loading call %p (L%d D%d O%d) - %s", fn, oL, oD, oO, state == 1 ? "ready" : "NOT usable, the windows keep player 1's textures");
+    }
+    if (lastOn[pn] != on) { lastOn[pn] = on; CoopLog("HIGHRES: player %d's window - high-res textures %s (WindowHighRes)", g_Player->num, on ? "ON" : "off"); }
+    if (state != 1 || !on || !pc) return;
+    alignas(16) unsigned char b[64] = {};
+    float dur = 0.f;
+    memcpy(b + oL, g_Player->pipCamPos, 12); memcpy(b + oD, &dur, 4); b[oO] = 0;
+    Orig_ProcessEvent(pc, fn, b);
+}
 static void PipTick(void* pc)
 {
     g_Player->camStick = false;   // set again below while the window shows
@@ -786,6 +815,7 @@ static void PipTick(void* pc)
     void* comp = PipComponent(actor);
     if (comp && g_Pip.cFov >= 0) *(float*)((unsigned char*)comp + g_Pip.cFov) = PipFovNow();
     g_Player->pipVisible = true;
+    PipStreamTextures(pc);   // d1.13: sharp textures around this window's camera too
 }
 
 // ---- f1.223 (the author: "Dodge doesn't seem to go directionally where the player is pointing"): the move stick asked for
