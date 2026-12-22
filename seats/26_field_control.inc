@@ -260,7 +260,15 @@ static void FieldControlTick(void* ch)
     int si = g_Player->num == 3 ? 1 : 0;
     FieldCtrlSeat& f = g_FieldCtrl[si];
     if (GetCurrentThreadId() != g_GameThreadId) return;
-    const char* why = !ch ? "nobody plays the character" : InBattleNow() ? "a battle" : g_InCutscene ? "a cutscene" : g_StoryShot ? "a story shot" : nullptr;
+    // d1.12 (the author 2026-12-21: "Is there a fix we can put in to make sure that the battle and field are always separate?"):
+    // for 2 s after a battle starts AND after it ends the field code is hands-off (the moment the battle AI and the field AI
+    // hand the character over) - battle / field change seen here once a frame, per seat
+    static bool lastBattle[2] = {}; static ULONGLONG edgeAt[2] = {};
+    bool battleNow = InBattleNow();
+    ULONGLONG nowE = GetTickCount64();
+    if (battleNow != lastBattle[si]) { lastBattle[si] = battleNow; edgeAt[si] = nowE; }
+    bool handover = edgeAt[si] && nowE - edgeAt[si] < 2000;
+    const char* why = !ch ? "nobody plays the character" : battleNow ? "a battle" : handover ? "just after a battle (hands-off 2 s)" : g_InCutscene ? "a cutscene" : g_StoryShot ? "a story shot" : nullptr;
     if (why) { FieldAiRestart(si, why); FieldRmOff(si, why); f.idleSince = 0; g_SprintToggled[si] = false; return; }
     void* known = f.chIdx >= 0 ? ResolveWeak(f.chIdx, f.chSer) : nullptr;
     if (known != ch) { FieldAiRestart(si, "another character"); FieldRmOff(si, "another character"); FieldCtrlSetup(si, ch); }
@@ -319,6 +327,12 @@ static void FieldControlTick(void* ch)
     {
         void* brain = ResolveWeak(f.brIdx, f.brSer);
         if (!brain) { f.chIdx = -1; return; }
+        // d1.12: only when the FIELD AI really holds the character right now (in battle the battle AI does) - else hands off
+        if (FieldPtr(ch, "Controller") != ResolveWeak(f.ctlIdx, f.ctlSer))
+        {
+            static int ol = 0; if (ol < 40) { ++ol; CoopLog("FIELDCTRL: player %d - their character isn't held by its field AI right now - left alone", si + 2); }
+            return;
+        }
         alignas(16) unsigned char p[64] = {};   // Reason = an empty FString (no data): nothing to free
         Orig_ProcessEvent(brain, g_FcStop, p);
         // pickup 16 (the author 15:15: "a while back there was a way to 'unpossess' a character ... Would unpossessing them make
