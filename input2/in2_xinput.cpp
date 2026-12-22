@@ -56,6 +56,14 @@ void PollXInput(bool scan)
 
 // An XInput slot belongs to the XInput-family controller whose DirectInput presses match it. Shortcut: exactly one
 // unmatched XInput-family controller and exactly one unmatched connected slot.
+// d1.11L2 (Linux test 2026-12-21): running under Wine / Proton? (Wine's ntdll exports wine_get_version; Windows' doesn't)
+static bool OnWine()
+{
+    static int w = -1;
+    if (w < 0) { HMODULE n = GetModuleHandleA("ntdll.dll"); w = n && GetProcAddress(n, "wine_get_version") ? 1 : 0; }
+    return w == 1;
+}
+
 void MatchXInput()
 {
     int freeSlots = 0, lastSlot = -1, freeDevs = 0, lastDev = -1;
@@ -63,6 +71,18 @@ void MatchXInput()
     for (int i = 0; i < g_n; ++i) if (g_d[i].pub.present && g_d[i].pub.xinputFamily && g_d[i].pub.xinputSlot < 0) { ++freeDevs; lastDev = i; }
     bool single = freeSlots == 1 && freeDevs == 1;   // one candidate pair: one matching press is enough (else two)
     DWORD now = GetTickCount();
+    {   // d1.11L2 - Wine only: tie the one candidate pair WITHOUT a press once it has stayed the same for 1 s.
+        // Why: under Wine the DirectInput view of an XInput pad (seen: Logitech F310, 046D:C21D) reports its sticks
+        // centred whatever they do, so until the first matching press the player's stick is dead (2026-12-21 log:
+        // Wine XInput slot 0 LY -21974 while the mod's DirectInput read said lx 128 ly 128). Windows: unchanged.
+        static int pairSlot = -1, pairDev = -1; static DWORD pairSince = 0;
+        if (single && OnWine())
+        {
+            if (pairSlot != lastSlot || pairDev != lastDev) { pairSlot = lastSlot; pairDev = lastDev; pairSince = now; }
+            else if (now - pairSince >= 1000) { pairSlot = pairDev = -1; Bind(lastSlot, lastDev, "the only unmatched XInput controller and slot, under Wine - tied without a press"); return; }
+        }
+        else pairSlot = pairDev = -1;
+    }
     for (int i = 0; i < g_n; ++i)
     {
         Dev& d = g_d[i];
