@@ -30,8 +30,23 @@ static void* In2DiOrig(void* dev)
 }
 // the game's own window for in2's DirectInput devices: g_GameHwnd once the game has been in front, before that the
 // game's main window (class UnrealWindow) found directly (so the players' pads open at once, in the background too)
+// d1.22 (Epic, 2026-12-22): the controllers are opened on a hidden window of the mod's own instead of the game's. Opening them on
+// the game's window makes DirectInput put itself in front of that window's messages - where Epic's overlay sits too, and
+// the overlay then kept player 1's keyboard after its start-up pop-up (without the mod: no such problem). Made on the game
+// thread (which handles its messages), never shown. Steam: the game's window, as always.
+static volatile HWND g_In2OwnWnd = nullptr; static volatile bool g_In2OwnFail = false;
+static void In2OwnWindowMake()   // game thread
+{
+    if (g_GameBuild != 2 || g_In2OwnWnd || g_In2OwnFail) return;
+    WNDCLASSW c = {}; c.lpfnWndProc = DefWindowProcW; c.hInstance = GetModuleHandleW(nullptr); c.lpszClassName = L"FF7RCoopModInput";
+    RegisterClassW(&c);
+    HWND h = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, c.lpszClassName, L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, c.hInstance, nullptr);
+    if (h) g_In2OwnWnd = h; else g_In2OwnFail = true;
+    CoopLog("INPUT2: controllers are opened on %s (Epic: keeps DirectInput off the game's window)", h ? "a hidden window of the mod's own" : "the game's window - the own window failed");
+}
 static HWND In2Window()
 {
+    if (g_GameBuild == 2 && !g_In2OwnFail) return g_In2OwnWnd;   // not made yet = the module waits and looks again
     if (g_GameHwnd) return g_GameHwnd;
     struct F { static BOOL CALLBACK cb(HWND h, LPARAM l) {
         DWORD pid = 0; GetWindowThreadProcessId(h, &pid);
@@ -224,6 +239,7 @@ static void In2Diag()
 }
 static void In2Tick()   // game thread, every frame (from Hook_Tick)
 {
+    In2OwnWindowMake();   // d1.22 (Epic)
     if (in2::output::Active() != in2::output::CHANNEL_XINPUT)
     {   // the DirectInput pass-through is gone - say so once if the game goes into DirectInput mode (GameInput=Game,
         // or the XInput patch couldn't be applied)
