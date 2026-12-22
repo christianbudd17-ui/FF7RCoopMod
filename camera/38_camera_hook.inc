@@ -130,6 +130,7 @@ static void Hook_UpdateCamera(void* pcmv, float dt)
     unsigned char* pcm = (unsigned char*)pcmv;
     MonSoloLens(pcm);       // f1.309
     MainVignetteOff(pcm);   // f1.309
+    WindowMatchTick();   // d1.15: the windows' dark parts as dark as player 1's (pip_hud/30d)
     GrabCamTick(pcm);   // f1.241 GRABCAM (log only): the final game camera this frame
     if (g_LensChkArm && pcm && Readable(pcm + 0x400, 0x18))
     {   // the final camera this frame - the point 10 m straight ahead, for LensSelfCheck
