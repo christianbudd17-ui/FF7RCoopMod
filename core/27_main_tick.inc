@@ -124,6 +124,8 @@ static void Hook_Tick(void* pcv, float dt)
     AttackRateTick();      // EnemyAttackRate - classify the AI controllers the timer hook saw
     PipTick(pcv);          // picture-in-picture (does nothing unless it's switched on)
     if (g_P3Enabled) { WithP3 w; PipTick(pcv); }   // player 3's window
+    WindowShadowTick();    // d1.16: shadows in the windows (pip_hud/30e)
+    WindowModelTick();     // d1.14: the party's models at full detail while a high-res window shows (pip_hud/30d)
     PerspRegionsTick();    // f1.307: the players' parts for the tilted menus' eye (pip_hud/36h)
     DynQualityTick();      // dynamic window quality (pip_hud/30b)
     MonitorTick();         // multi-monitor research - MONITORS lines (pip_hud/30c, log only)
@@ -131,6 +133,8 @@ static void Hook_Tick(void* pcv, float dt)
     SmoothSpritesTick(pcv);   // smooth badge / pointer shapes (marker/20a), built when needed
     ListenerTick(pcv);     // sound listener at the game's own camera
     NoteGameWindow();      // the game's window, once it has been in front (menus/08)
+    ClassicWarnTick();     // d1.25: co-op on Classic difficulty - a message (core/27d)
+    EpicKeysTick();        // d1.21: key presses Epic's overlay keeps from the game (input/39b)
 
     if (g_GamePaused) return;   // nobody moves while the game is paused (the v9.7 mini-game stand-down is gone)
     void* human[2] = {nullptr, nullptr};

@@ -124,7 +124,7 @@ static void ReloadSettings()
     bool reshape = keep.pipSide != g_Cfg.pipSide || keep.pipFormat != g_Cfg.pipFormat || keep.pipSource != g_Cfg.pipSource ||
                    keep.pipDetail != g_Cfg.pipDetail || keep.pipViewDist != g_Cfg.pipViewDist ||   // set when the camera is made
                    keep.pipFullPct != g_Cfg.pipFullPct || keep2.pipFov != g_P2Cfg.pipFov || keep3.pipFov != g_P3Cfg.pipFov ||
-                   keep.pipTallFov != g_Cfg.pipTallFov || keep.pipThirdsOn != g_Cfg.pipThirdsOn || keep.pipVignette != g_Cfg.pipVignette || keep.pipBright != g_Cfg.pipBright;   // f1.81   // player 3's own FOV (size / corner / resolution / FullSizeHud gone)
+                   keep.pipTallFov != g_Cfg.pipTallFov || keep.pipThirdsOn != g_Cfg.pipThirdsOn || keep.pipVignette != g_Cfg.pipVignette || keep.pipBright != g_Cfg.pipBright || keep.pipMatch != g_Cfg.pipMatch;   // f1.81   // player 3's own FOV (size / corner / resolution / FullSizeHud gone)
     if (reshape) { PipForceRespawn(); if (g_P3Enabled) { WithP3 w; PipForceRespawn(); } }
     HcResetCaches();
     IconRefreshSoon();   // ButtonIcons apply at once (only when a player is not on Default)

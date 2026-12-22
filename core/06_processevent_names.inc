@@ -87,6 +87,10 @@ static volatile bool g_QuietLeadHide = false; // f1.248 (seats/24b QUIETLEAD): p
 static void DrawP2Marker(void* hud);
 static void DrawCoopHud(void* hud);
 static void PipTick(void* pc);
+static void ClassicWarnTick();   // core/27d (d1.25)
+static void EpicKeysSeen(); static void EpicKeysTick();   // input/39b (d1.21)
+static void WindowShadowTick();   // pip_hud/30e (d1.16)
+static void WindowModelTick();   // pip_hud/30d (d1.14)
 static void PipKeysTick();             // (pip_hud/30)
 static void IconTick();                // (input/40c)
 static void IconRefreshSoon();         // (input/40c): F6 - every text with button icons rebuilt in its player's style
