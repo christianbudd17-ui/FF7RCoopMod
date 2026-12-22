@@ -427,6 +427,6 @@ Christian Budd - creator, design and testing
 
 LICENSE AND SOURCE CODE
 -----------------------
-The mod is released under the MIT License (Extras\LICENSE.txt). The full source code is a separate download:
-FF7RCoopMod_1.0_beta_source.zip (build instructions in its README_SOURCE.txt).
+The mod is released under the MIT License (Extras\LICENSE.txt). The full source code is on GitHub (build instructions in its README.md):
+https://github.com/christianbudd17-ui/FF7RCoopMod
 This mod is a fan project, not affiliated with or endorsed by Square Enix. No game files or assets are included.
