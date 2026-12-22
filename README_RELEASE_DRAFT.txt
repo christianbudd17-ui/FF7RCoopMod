@@ -1,6 +1,6 @@
 ﻿FINAL FANTASY VII REMAKE INTERGRADE - LOCAL CO-OP MOD
 =====================================================
-Version: 1.12 beta                  Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
+Version: 1.13 beta                  Game: FINAL FANTASY VII REMAKE INTERGRADE, Steam or Epic Games (PC)
 Created by Christian Budd
 
 
@@ -11,6 +11,17 @@ Welcome to the Final Fantasy VII Remake Co-op mod!
 
 Have fun!
 
+
+WHAT'S NEW IN 1.13 BETA
+-----------------------
+- Split screen looks much closer to player 1's view: sharp textures and detailed characters around players 2 and 3 (on by
+  default, one check box per player in the settings app > Split screen > Quality and speed), the environment's shadows show
+  in their windows, and dark areas are no longer washed out.
+- Epic Games version: player 1's keyboard could stop working after starting the game, until you attacked or opened and
+  closed Epic's overlay. Fixed.
+- Classic difficulty isn't supported in co-op (see KNOWN ISSUES) - the mod now shows a message when it is on.
+- Outside battle and in battle, players 2 and 3's movement is kept strictly apart (no field controls left on in a fight).
+- Linux (Proton): a controller's stick works right away instead of only after the first button press.
 
 WHAT'S NEW IN 1.12 BETA
 -----------------------
@@ -377,6 +388,9 @@ display mode to Borderless window.
 
 KNOWN ISSUES
 ------------
+- Classic difficulty isn't supported in co-op. In Classic the game plays the leader for you while player 1
+  does nothing, and meanwhile players 2 / 3 may not be able to move and the mod's keys don't work. Use Easy,
+  Normal or Hard.
 - After the tutorial fight where Barret joins, the game may say "Player 2 isn't available in this
   section". Open and close the main menu once to fix it.
 - A DualSense on Bluetooth with a low battery can lag (late or missing button presses). Charge

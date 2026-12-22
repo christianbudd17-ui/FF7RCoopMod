@@ -12,7 +12,7 @@
 // below, cut verbatim from v19.8 and included in their original order (one translation unit, as before - each
 // file may use anything defined in an earlier one). Module map: README_FORK1.txt.
 
-#define COOP_MOD_VERSION "1.12 beta (d1.11 Steam + Epic)"   // shown in the log and read by the settings app (release name + the fork1 build f1.x)
+#define COOP_MOD_VERSION "1.13 beta (d1.26 Steam + Epic)"   // shown in the log and read by the settings app (release name + the fork1 build f1.x)
 
 #include "core/00_includes_xinput_types.inc"   // 61 lines: includes, our own copy of the XInput structs
 #include "input/01_slots_real_xinput.inc"   // seat read declarations (PadGetSeat / PadGetMine), loading the real xinput1_3.dll, battery cache
@@ -61,6 +61,8 @@
 #include "pip_hud/30_pip_window.inc"   // 569 lines: split-screen windows (SceneCapture2D)
 #include "pip_hud/30b_dynamic_quality.inc"   // [PictureInPicture] DynamicQuality - the windows get plainer when the frame rate drops
 #include "pip_hud/30c_monitors.inc"   // multi-monitor step 1 - MONITORS research lines + the layout maths (not wired yet)
+#include "pip_hud/30d_window_picture.inc"   // d1.14: the windows' brightness / colors like player 1's, the party's models at full detail
+#include "pip_hud/30e_window_shadows.inc"   // d1.16: the environment lights' shadows in the windows (a value the game never sets for a capture)
 #include "pip_hud/31_hud_copy.inc"   // 992 lines: HUD copy walker (game widgets redrawn over the windows)
 #include "pip_hud/31b_monitor_switch.inc"   // f1.290 multiple monitors (experimental): one monitor / all monitors switching, the layout
 #include "menus/32_menus_into_window.inc"   // 179 lines: menu target cursor / Command_C moved into windows
@@ -84,7 +86,9 @@
 #include "camera/38c_audio_listeners.inc"   // d1.3a2: [General] SoundAroundPlayers - sound listeners at players 2 / 3 (on by default)
 #include "input/39_dinput_hide.inc"   // 203 lines: DirectInput: GetDeviceState/Data patch - every controller neutral for the game
 #include "input/40b_input2_glue.inc"   // glue to the new input modules in input2/ (separate .cpp files): In2SeatRead = every controller read, seats
+#include "input/39b_epic_overlay_keys.inc"   // d1.21: Epic's overlay keeps the keyboard after its start-up pop-up - its lost key presses handed to the game
 #include "input/40c_button_icons.inc"   // players 2/3 see their own controller's button icons (text rebuild switches the fonts' icon style per player)
+#include "core/27d_classic_warning.inc"   // d1.25: a message when co-op is played on Classic difficulty (not supported)
 #include "core/41_install_hooks.inc"   // 61 lines: InstallCoopHooks
 #include "input/42_xinput_exports.inc"   // 175 lines: the exported XInput functions
 #include "core/43_crash_dllmain.inc"   // 57 lines: crash reporter, DllMain

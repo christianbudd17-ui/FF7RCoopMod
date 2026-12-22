@@ -1,5 +1,69 @@
 fork1 changelog (newest first). Base: v19.8 (stable, md5 7cd44b01cad22c95a9fbd877469fa9d2).
 
+1.13 beta = d1.26 (2026-12-22) - release: d1.12 - d1.25 below, plus the Linux tester's fix (d1.11L2): under Wine / Proton the only
+  unmatched XInput controller and slot are tied after 1 s without a press (DirectInput shows that pad's sticks centred there).
+  Windows unchanged. Not run on this exact build: unit_in2 (needs a working wine), Linux with two controllers.
+
+d1.25 test (2026-12-22) - co-op on Classic difficulty: a message on screen (core/27d, CLASSIC lines). In Classic the game plays the
+  leader itself while player 1 does nothing and stops the player controller's update meanwhile: players 2 / 3 can't move, the mod's
+  keys do nothing (the tester's "player 2's sticks die in battle"). The author: not to be fixed - Classic isn't supported in co-op.
+  The d1.23 / d1.24 test code (TICKSTOP, Ctrl+F5) is gone.
+
+d1.22 test (2026-12-22) - Epic: likely root of the stuck keyboard (without the mod player 1 "moved right away"): the mod opened the
+  controllers on the game's window, which put DirectInput in front of its messages. Epic now uses a hidden window of the mod's own
+  (input/40b In2OwnWindowMake). d1.21's hand-over stays as a safety net - an EPICKEYS "handing them over" line = still needed.
+
+d1.21 test (2026-12-22) - Epic: player 1's keyboard did nothing after starting the game (until two attacks, or Shift+F3 twice).
+  - Cause (d1.19 / d1.20 test logs): Epic's overlay keeps the keyboard after its start-up pop-up; the presses reach the window but
+    not the game's key handler. New input/39b_epic_overlay_keys.inc hands them to the game. Epic only. EPICKEYS lines.
+  - The d1.19 / d1.20 test log (P1KEYS) and Ctrl+F5 are gone.
+
+d1.18 test (2026-12-21) - the environment's shadows in players 2 / 3's windows (the author on d1.17: "Shadow test B fixed it").
+  - It needs two changes together (pip_hud/30e): the start value the game never sets for a capture (d1.16), and the window no
+    longer marked as a capture, so it uses the stored shadow maps like player 1's view. Only while a window shows. WINSHADOW lines.
+  - Removed: the Ctrl+F5 test and the light log (30f), the copy of player 1's camera settings (d1.14 - it did nothing).
+    WindowMatchPlayer1 is now only the dark parts' correction; app: "Match player 1's brightness in the windows".
+
+d1.17 test (2026-12-21) - TEST BUILD: d1.16 "Didn't fix it unfortunately" - the log now lists every light's shadow decision for
+  the window and for player 1 (pip_hud/30f_shadow_probe.inc, SHADOWPROBE lines). Ctrl+F5: A fix 1 / B fix 1 + drawn as a
+  normal view / C the game's own.
+
+d1.16 test (2026-12-21) - the environment's shadows in players 2 / 3's windows (d1.15 test: "Nothing affected P2's window at
+  all" - the 4 suspects were wrong, 30e_shadow_test.inc removed). New pip_hud/30e_window_shadows.inc:
+  - The game never sets one of a scene capture's start values (+ 0x225 -> view + 0xC0D); when the leftover isn't 0, the
+    game's "field lights" get no shadow in that view. Now set to 0 (24 bytes of the capture's setup, in memory, checked).
+  - TEST: Ctrl+F5 = fix on / off. WINSHADOW lines.
+
+d1.15 test (2026-12-21) - TEST BUILD: the windows' missing shadows (the author: "none for the railing on the tifa window").
+  - d1.14 result: models good; MATCH lines - player 1's camera overrides 0 settings, so the brightness copy did nothing (the
+    idea was wrong). The haze / lit floor in the window = missing shadows from still things (railings, buildings).
+  - Ctrl+F5 steps through 4 suspects (pip_hud/30e_shadow_test.inc, SHADOWTEST lines) - removed once the cause is known.
+  - Gamma leftover fixed: the double-draw correction left power 0.909 (dark parts too light) - undone in the capture's color
+    settings (pip_hud/30d, with WindowMatchPlayer1=1).
+
+d1.14 test (2026-12-21) - the windows' brightness / colors like player 1's, full-detail models (the author on d1.13: "Exposure is
+  definitely off" / "it seems like the LODs should be high up that close"). New pip_hud/30d_window_picture.inc:
+  - Found in the exe: player 1's view gets the level's exposure zones + the game camera's own picture settings; a window only
+    the zones. The camera's overrides are now copied into each showing window every frame ([PictureInPicture]
+    WindowMatchPlayer1=1; not vignette, depth of field, motion blur). MATCH lines.
+  - [PlayerN] WindowHighRes also holds the party's models at LOD 0 while that window shows. MODELS lines.
+  - Settings app: "Match player 1's brightness and colors in the windows"; the high-res boxes say "models and textures".
+
+d1.13 test (2026-12-21) - high-res textures in players 2 / 3's windows (the author, Steam test of d1.12: "the textures look
+  kind of bad on the windows" / "I have a feeling the mod doesn't see P2 and P3 as the "main" characters in their window").
+  - Found in the exe: only the viewport's camera (player 1) tells the texture streaming where it is; the window cameras
+    (SceneCapture2D) never do. pip_hud/30 PipStreamTextures: PlayerController.ClientAddTextureStreamingLoc once a frame per
+    showing window with its camera position. By name (no addresses). HIGHRES lines in the log.
+  - [Player2] / [Player3] WindowHighRes=1 (default on, live with F6); settings app: two check boxes under Split screen >
+    Quality and speed. Not changed: brightness (each camera's own auto exposure), the dotted hair.
+
+d1.12 test (2026-12-21) - battle and field kept apart (the author: "I believe there is the potential that our movement fix
+  has resulted in the characters not responding during battle - at least on Linux" / "Is there a fix we can put in to make
+  sure that the battle and field are always separate?"). seats/26: (1) for 2 s after a battle starts and after it ends the
+  field code is hands-off (as in battle: the AI keeps / gets them back); (2) the AI is only switched off - and the pickup 16
+  let-go-and-take-again only done - when the character's controller right now IS its field AI (logged when not); (3) a battle
+  starting while the AI was off for a player already switched it back on first (FieldAiRestart "a battle").
+
 d1.11 (2026-12-19) - ULTRAWIDE SEPARATE FROM MULTIPLE MONITORS. The author: "We need to separate widescreen from multiple
   monitors" (his dad: an ultrawide + three regular monitors; the wide-screen mode only ran with ONE monitor connected).
   - [PictureInPicture] Ultrawide=1 (new): everyone on one wide monitor (halves / thirds, player 1 left), whatever else is
