@@ -1,0 +1,71 @@
+name: Bug report
+description: Something isn't working right in the co-op mod
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem! This page is public, so please don't post personal information.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      description: Where you were in the game, what each player was doing, and whether it happens every time.
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+      description: It's near the top of README.txt.
+      placeholder: 1.13 beta
+    validations:
+      required: true
+  - type: dropdown
+    id: store
+    attributes:
+      label: Steam or Epic?
+      options:
+        - Steam
+        - Epic Games Store
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Windows or Linux?
+      options:
+        - Windows
+        - Linux / Steam Deck
+    validations:
+      required: true
+  - type: textarea
+    id: controllers
+    attributes:
+      label: What is each player using?
+      description: Keyboard or controller type, and whether each controller is wired or Bluetooth.
+      placeholder: |
+        Player 1: PS5 controller, wired
+        Player 2: Xbox controller, wired
+        Player 3: not used
+    validations:
+      required: true
+  - type: textarea
+    id: programs
+    attributes:
+      label: Other mods, overlays or controller programs
+      description: For example Steam Input, the Steam overlay, DS4Windows, reWASD, or other FF7 Remake mods.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file
+      description: |
+        Close the game first. The log is FF7RCoopMod_Coop.log in the game folder, under End\Binaries\Win64. Put it in a ZIP and drag it into this box. If there is no log, write "no log".
+        It lists the mod's settings, your controllers' names and IDs, and what the mod did in the game. It does not record what you type.
+    validations:
+      required: true
